@@ -780,77 +780,87 @@
 
 
 
-## 프로세스와 스레드
-- 프로세스(Process)란?
-  - 운영체제로부터 시스템 자원을 할당받아 실행되는 프로그램 단위를 뜻한다.
-  - 즉, 독립적인 메모리 영역을 가지며, 다른 프로세스와는 독립적으로 실행된다.
-  - 프로세스는 각각의 프로세스 ID(PID)를 가지고, 프로세스 간 통신(IPC)을 이용하여 통신할 수 있다.
-- 스레드(Thread)란?
-  - 프로세스 내에서 실행되는 작업 단위를 뜻한다.
-  - 한 프로세스 내에서 여러 개의 스레드가 동시에 실행될 수 있으며, 각각의 스레드는 프로세스의 메모리 공간을 공유한다.
-  - 즉, 스레드는 하나의 프로세스 내에서 독립적으로 실행되지 않으며, 다른 스레드와 메모리를 공유한다.
-- 차이점
-  - ![image](https://github.com/1992choi/today-i-learned/assets/27760576/fb645fff-1b25-45f4-93cd-cb8e9fcc0ca2)
-  - 프로세스는 각각의 독립적인 메모리 공간을 할당받아 실행되므로, 프로세스 간의 자원 공유나 통신을 위해서는 별도의 IPC 기법을 사용해야 하지만
-    스레드는 같은 프로세스 내에서 메모리를 공유하기 때문에, 스레드 간의 자원 공유나 통신이 비교적 쉽다.
-  - 프로세스는 각각의 독립적인 메모리 공간을 할당받아 실행되므로, 하나의 프로세스가 비정상적으로 종료되더라도 다른 프로세스에는 영향을 주지 않지만
-    스레드는 같은 프로세스 내에서 실행되기 때문에, 한 스레드에서 예외가 발생하면 다른 스레드에도 영향을 줄 수 있다.
+## 자바 스레드와 OS 스레드의 관계
+- 자바의 Thread(플랫폼 스레드)와 OS 스레드의 매핑
+  - 자바의 `Thread` 클래스로 만드는 스레드(흔히 "플랫폼 스레드"라 부른다)는 OS가 제공하는 커널 레벨 스레드와 1:1로 매핑된다. 즉 자바 스레드 1개가 곧 OS 스레드 1개이며, 둘은 생성부터 종료까지 같은 스레드를 가리킨다.
+  - `thread.start()`를 호출하면 JVM이 내부적으로 OS에 스레드 생성을 요청하는 시스템 콜(리눅스 기준 `pthread_create` 등)을 수행하고, 커널이 실제 스레드(커널 자료구조 + 스택 메모리)를 만들어준다. 이후 이 스레드를 언제, 어떤 CPU 코어에서 실행할지는 전적으로 OS 스케줄러가 결정하며 JVM은 개입하지 않는다.
+  - 멀티코어 환경에서 자바 스레드가 실제로 "병렬로" 실행되는 이유도 여기에 있다. 각 자바 스레드가 그대로 OS 스레드이기 때문에, OS 스케줄러가 서로 다른 코어에 각 스레드를 배치하면 진짜로 동시에 실행된다.
+  - 프로세스/스레드 자체의 OS 레벨 구조(메모리 영역, Context Switching 비용 등)는 `05-os.md`의 "프로세스 vs 스레드" 항목에서 이미 깊게 정리했으므로, 여기서는 자바 입장에서 알아둬야 할 내용만 다룬다.
+- 스레드 생성이 "비싼" 이유 (구체적으로)
+  - 시스템 콜 비용 : `new Thread().start()`마다 커널 모드로 전환되는 시스템 콜이 발생하고, 커널은 해당 스레드를 관리하기 위한 제어 구조를 새로 만들어 등록해야 한다.
+  - 스택 메모리 할당 : OS는 스레드마다 독립된 스택을 할당하는데, 기본 크기가 보통 512KB~1MB 수준이다(`-Xss` 옵션으로 조절 가능). 스레드를 수천 개 만들면 이 스택 메모리만으로도 수 GB를 소비할 수 있다.
+  - 이 두 비용 때문에 요청마다 `new Thread()`를 생성하는 방식은 스레드 수가 늘어날수록 메모리 고갈과 생성 지연으로 이어지기 쉽다. 극단적으로 스레드를 계속 생성하면 `OutOfMemoryError: unable to create new native thread`가 발생할 수 있는데, 이는 Heap 부족이 아니라 OS가 더 이상 새 네이티브 스레드(+ 스택)를 위한 자원을 내줄 수 없는 상황임을 의미한다.
+- Java의 `Thread.State` vs OS의 스레드 상태 — 꼬리 질문이 많이 나오는 지점
+  - 자바는 `Thread.State`로 NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED 6가지 상태를 노출하지만, 이는 OS 스케줄러가 실제로 관리하는 상태(New/Ready/Running/Waiting/Terminated)와 1:1로 대응하지 않는다.
+  - 특히 자바의 `RUNNABLE`은 "OS 입장에서 Ready(실행 대기 중)"와 "Running(실제로 CPU에서 실행 중)"을 구분하지 않고 하나로 합쳐서 보여준다. 즉 어떤 스레드가 RUNNABLE이라고 해서 지금 이 순간 CPU에서 실제로 돌고 있다는 뜻은 아니며, "스케줄러가 CPU를 주면 바로 실행될 수 있는 상태"라는 뜻일 뿐이다. 실제로 어느 코어에서 실행 중인지는 JVM이 알지도, 관여하지도 않는다.
+  - BLOCKED는 `synchronized` 락을 기다리는 상태, WAITING/TIMED_WAITING은 `Object.wait()`, `Thread.join()`, `LockSupport.park()` 등으로 스레드 스스로 대기하는 상태인데, 둘 다 OS 레벨에서는 결국 커널의 Waiting(Blocked) 상태로 내려간다. 자바의 세분화된 상태는 "왜 대기하는지(락 때문인지, 스스로 기다리는 것인지)"를 애플리케이션 관점에서 더 구체적으로 보여주기 위한 것이다.
+- 데몬 스레드(Daemon Thread)와 JVM 종료
+  - JVM 프로세스는 실행 중인 모든 "유저 스레드(non-daemon)"가 종료되어야 비로소 프로세스 자체가 종료된다. 메인 스레드가 끝나도 다른 유저 스레드가 살아있으면 JVM은 종료되지 않는다.
+  - `thread.setDaemon(true)`로 지정한 데몬 스레드는 이 종료 조건에서 제외된다. 유저 스레드가 모두 끝나면, 데몬 스레드가 작업 중이더라도 JVM은 그 스레드를 강제로 끝내고 즉시 종료해버린다. (GC 스레드가 대표적인 데몬 스레드다.)
+  - 반드시 끝까지 완료되어야 하는 작업(파일 쓰기, DB 커밋 등)을 데몬 스레드에서 수행하면, JVM 종료 시점에 작업이 끝나기 전에 강제로 중단될 수 있어 위험하다.
+- 스레드 우선순위(Priority)의 한계
+  - `Thread.setPriority()`로 1~10 사이의 우선순위를 줄 수 있지만, 이는 OS 스케줄러에게 전달하는 "힌트"일 뿐 실제 스케줄링을 강제하지 않는다. OS마다 우선순위를 해석하고 반영하는 방식이 달라, 특정 플랫폼에서는 거의 무시되기도 한다. 따라서 우선순위로 실행 순서를 보장하려는 설계는 지양해야 한다.
+- 결국 플랫폼 스레드의 한계와 다음 단계
+  - 플랫폼 스레드는 "생성 비용이 크고, OS 스레드 자원(메모리, 스케줄링 슬롯)을 그대로 소비한다"는 근본적인 한계가 있어 요청이 많아질수록 무한정 늘릴 수 없다. 그래서 실무에서는 스레드를 미리 만들어두고 재사용하는 스레드 풀(`ExecutorService`, 아래 항목 참고)을 사용한다.
+  - Java 21부터는 이 한계 자체를 다른 방식으로 우회하는 가상 스레드(Virtual Thread)가 등장했다. 다수의 가상 스레드를 소수의 OS 스레드 위에 JVM이 자체적으로 올려(마운트) 스케줄링함으로써, OS 스레드를 거의 만들지 않고도 수백만 개의 동시 작업을 처리할 수 있게 해준다. 자세한 내용은 아래 "가상 스레드(Virtual Thread)" 항목에서 정리한다.
 - Ref.
-[윤개승발](https://yuniday2.tistory.com/85),
-[aeong98](https://velog.io/@aeong98/%EC%9A%B4%EC%98%81%EC%B2%B4%EC%A0%9COS-%ED%94%84%EB%A1%9C%EC%84%B8%EC%8A%A4%EC%99%80-%EC%8A%A4%EB%A0%88%EB%93%9C)
 <br><br><br>
 
 
 
 ## 스레드
 - 스레드란?
-  - 스레드란 프로세스 내에서 동시에 실행되는 독립적인 실행단위를 뜻한다.
+  - 프로세스 내에서 동시에 실행되는 독립적인 실행 단위를 뜻한다. 하나의 프로세스는 최소 1개(메인 스레드)의 스레드를 가지며, 필요에 따라 여러 개의 스레드를 추가로 생성해 작업을 병렬로 처리할 수 있다.
 - 스레드의 장점
-  - Context Switching이 빠르기 때문에 시스템 처리량이 증가한다.
-  - 프로세스 내의 Stack영역을 제외한 모든 메모리를 공유하기 때문에 통신 부담이 적어 프로그램 응답 시간이 단축된다.
-- 주의사항
-  - Thread를 실행할 때는 run()이 아닌 start()를 호출해야한다.
-    - run()으로 호출할 경우, 메인 메서드에서 실행되는 것이기 때문에 의도한 것(=멀티스레드로 구성)과 다르게 동작한다.  
-- Thread 클래스와 Runnable 인터페이스 구현 비교
+  - 프로세스 내의 Stack 영역을 제외한 Code/Data/Heap 메모리를 공유하기 때문에 통신 부담이 적어, 여러 프로세스로 작업을 나누는 것보다 자원 효율이 높고 Context Switching 비용도 더 적다.
+  - 이로 인해 시스템 처리량이 증가하고 프로그램의 응답 시간이 단축되는 효과를 얻을 수 있다.
+- start()와 run()의 차이
+  - `thread.start()`를 호출하면 JVM이 OS에 새로운 스레드 생성을 요청하고, 그 새로 생성된 스레드가 `run()` 메서드를 실행한다. 즉 `start()`는 "새 스레드를 만들어서 실행해라"는 의미이다.
+  - `thread.run()`을 직접 호출하면 새로운 스레드가 생성되지 않고, `run()`이 단순한 메서드 호출로 취급되어 지금 이 코드를 실행하고 있는 스레드(보통 메인 스레드) 안에서 그대로 순차 실행된다. 의도한 멀티스레드 동작과 전혀 다르게, 동기적으로 실행되어버리는 흔한 실수 포인트다.
+- 스레드를 만드는 3가지 방법과 비교
+  - ① `Thread` 클래스를 상속해서 `run()`을 오버라이딩하는 방법
+    - 구현은 간단하지만, 자바는 단일 상속만 지원하기 때문에 이미 다른 클래스를 상속해야 하는 경우에는 사용할 수 없다. 또한 "실행 수단(스레드)"과 "실행할 작업(비즈니스 로직)"이 하나의 클래스에 강하게 결합된다.
+  - ② `Runnable` 인터페이스를 구현해서 `Thread`에 넘기는 방법
+    - 인터페이스를 구현하는 방식이라 다른 클래스를 상속하고 있어도 자유롭게 사용할 수 있고, "무엇을 실행할지(Runnable)"와 "어떻게 실행할지(Thread, 또는 스레드 풀)"가 분리되어 같은 작업(Runnable)을 여러 스레드로 실행하거나 `ExecutorService`(아래 항목 참고)에 그대로 제출할 수 있다. 이런 이유로 Thread 상속보다 Runnable 구현이 더 권장된다.
+    - 단점은 `run()`의 반환형이 `void`라 작업의 결과값을 직접 반환할 수 없고, 체크 예외(Checked Exception)도 던질 수 없어 내부에서 직접 처리해야 한다.
+  - ③ `Callable<V>` 인터페이스를 구현해서 `ExecutorService`에 제출하는 방법
+    - `Runnable`과 달리 `call()` 메서드가 결과값(V)을 반환할 수 있고, 체크 예외도 그대로 던질 수 있다. `ExecutorService.submit()`에 제출하면 `Future<V>`를 반환받아, 작업이 끝난 뒤 `future.get()`으로 결과를 꺼내올 수 있다. (`future.get()`은 결과가 준비될 때까지 호출한 스레드를 블로킹한다.)
+    - 비동기로 처리한 작업의 결과값이 필요한 경우(예: 여러 외부 API를 동시에 호출해 결과를 모두 모아야 하는 경우)에 적합하다.
+- 자주 쓰는 Thread 메서드
+  - `join()` : 호출한 스레드가, 대상 스레드의 작업이 끝날 때까지 대기하도록 만든다. (예: `t1.join()`을 메인 스레드에서 호출하면, t1이 끝나기 전까지 메인 스레드는 다음 코드로 넘어가지 않는다.)
+  - `interrupt()` : 대상 스레드에게 "작업을 중단해달라"는 인터럽트 신호를 보낸다. `sleep()`, `wait()`, `join()` 등으로 대기 중인 스레드는 즉시 `InterruptedException`을 던지며 깨어나지만, 한창 실행 중인 스레드는 자동으로 멈추지 않으므로 스레드 내부에서 주기적으로 `Thread.interrupted()`(또는 `isInterrupted()`)를 확인해 스스로 종료 로직을 수행해야 한다.
+  - `sleep(ms)` : 현재 스레드를 지정한 시간 동안 일시 정지시킨다. 락을 보유하고 있어도 해제하지 않는다는 점이 `wait()`(락을 해제하고 대기)과의 중요한 차이다.
+- 예제코드
   - ``` java
-    // 1. Thread 클래스를 상속받아 구현       
-    static class MyThread1 extends Thread {
-        // Thread 클래스의 run()을 오버라이딩
+    // ① Thread 상속
+    static class MyThread extends Thread {
         public void run() {
-            for (int i = 0; i < 10; i++) {
-                try {
-                    Thread.sleep(1000);
-                } catch (InterruptedException e) {
-                    // ignore
-                }
-	        	
-                System.out.println("MyThread1 run : " + i);
-            }
+            System.out.println("Thread 상속으로 실행");
         }
     }
 
-    // 2. Runnable 인터페이스를 구현
-    static class MyThread2 implements Runnable {
-        // Runnable 인터페이스의 run()을 구현
+    // ② Runnable 구현
+    static class MyRunnable implements Runnable {
         public void run() {
-            for (int i = 0; i < 10; i++) {
-                try {
-                    Thread.sleep(1000);
-                } catch (InterruptedException e) {
-                    // ignore
-                }
-	    		
-                System.out.println("MyThread2 run : " + i);
-            }
+            System.out.println("Runnable 구현으로 실행");
         }
     }
-	 
-    public static void main(String[] args) {
-        MyThread1 t1 = new MyThread1();
-        Thread t2 = new Thread(new MyThread2());
-		
-        t1.start();
-        t2.start(); // 또는 new Thread(new MyThread2()).start();
+
+    // ③ Callable 구현 (결과값 반환)
+    static class MyCallable implements Callable<Integer> {
+        public Integer call() {
+            return 42;
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        new MyThread().start();
+        new Thread(new MyRunnable()).start();
+
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        Future<Integer> future = executor.submit(new MyCallable());
+        System.out.println("결과: " + future.get()); // 결과: 42
+        executor.shutdown();
     }
     ```
 - Ref.
@@ -1057,23 +1067,36 @@
 
 
 ## non-static 멤버와 static 멤버 차이
-- non-static 멤버
-  - 멤버는 객체마다 별도로 존재한다.
-  - 인스턴스 멤버라고도 불린다.
-  - 객체 생성 시에 멤버가 생성된다.
-  - 객체 생성 후 멤버 사용이 가능하다.
-  - 객체가 사라지면 멤버도 사라진다.
-  - 공유되지 않는다.
-  - 멤버는 객체 내에 각각의 공간을 유지한다.
-- static 멤버
-  - 멤버는 클래스당 하나가 생성된다.
-  - 멤버는 별도의 공간에 생성된다.
-  - 클래스 멤버라고도 불린다.
-  - 클래스 로딩 시에 멤버가 생성된다.
-  - 객체가 생기기 전에 사용이 가능하다.(즉, 객체를 생성하지 않고도 사용가능)
-  - 객체가 사라져도 멤버는 사라지지 않는다.
-  - 멤버는 프로그램이 종료될 때 사라진다.
-  - 동일한 클래스의 모든 객체들에 의해 공유된다.
+- non-static 멤버(인스턴스 멤버)
+  - 멤버는 객체(인스턴스)마다 별도로 존재하며, 객체가 생성될 때(Heap 영역에) 함께 생성된다.
+  - 객체마다 독립적인 값을 가지므로 다른 인스턴스와 공유되지 않으며, 객체가 더 이상 참조되지 않아 GC에 의해 소멸되면 그 멤버도 함께 사라진다.
+- static 멤버(클래스 멤버)
+  - 멤버는 인스턴스별로 생성되는 것이 아니라, 클래스가 클래스 로더에 의해 처음 로딩되는 시점에 메모리의 Static(Method Area/Metaspace) 영역에 단 하나만 생성된다.
+  - 특정 인스턴스에 속한 데이터가 아니라 클래스 자체에 속하므로, 객체를 생성하지 않고도 `클래스명.멤버명`으로 접근할 수 있고, 같은 클래스의 모든 인스턴스가 이 하나의 공간을 공유한다.
+- 왜 static 메서드에서는 non-static(인스턴스) 멤버에 직접 접근할 수 없는가?
+  - static 메서드는 클래스가 로딩되는 시점에 이미 메모리에 존재하여 호출할 수 있는 반면, 인스턴스 멤버는 `new`로 객체가 생성되어야 비로소 존재한다.
+  - 즉 static 메서드가 호출되는 시점에는 어떤 인스턴스에 접근해야 하는지(`this`가 무엇인지)가 아직 정해져 있지 않을 수 있으므로, 컴파일러는 static 컨텍스트에서 인스턴스 멤버로의 직접 접근을 컴파일 에러로 막는다.
+  - 반대로 인스턴스 메서드(non-static)는 `this`(호출한 객체에 대한 암묵적 참조)를 가지고 있기 때문에, 인스턴스 메서드 안에서는 이미 존재가 보장된 static 멤버에 얼마든지 접근할 수 있다.
+- 예제코드
+  ``` java
+  public class Counter {
+      private static int totalCount = 0; // static 멤버: 모든 인스턴스가 공유
+      private int id;                    // non-static 멤버: 인스턴스마다 별도 존재
+
+      public Counter() {
+          totalCount++;        // 인스턴스 메서드(생성자)에서는 static 멤버 접근 가능
+          this.id = totalCount;
+      }
+
+      public static int getTotalCount() {
+          return totalCount;   // static 멤버 접근은 가능
+          // return id;        // 컴파일 에러: non-static 멤버 id는 어떤 인스턴스의 것인지 알 수 없음
+      }
+  }
+  ```
+- static 멤버 남용 시 주의할 점
+  - static 변수는 클래스 로딩부터 애플리케이션 종료(또는 클래스 언로딩)까지 메모리에 유지되므로, 불필요하게 큰 객체를 static 변수에 계속 담아두면 메모리 누수로 이어질 수 있다.
+  - 모든 인스턴스가 하나의 공간을 공유하기 때문에, 멀티스레드 환경에서 static 변수를 여러 스레드가 동시에 수정하면 동시성 문제(Race Condition)가 발생할 수 있어 동기화가 필요하다.
 - Ref.
 [Break Out of Your Comfort Zone](https://sujinhope.github.io/2021/03/03/Java-%ED%81%B4%EB%9E%98%EC%8A%A4%EB%B3%80%EC%88%98,-%EC%9D%B8%EC%8A%A4%ED%84%B4%EC%8A%A4-%EB%B3%80%EC%88%98-%EC%B0%A8%EC%9D%B4(Static%EB%B3%80%EC%88%98%EC%99%80-Non-Static%EB%B3%80%EC%88%98).html)
 <br><br><br>
