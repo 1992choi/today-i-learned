@@ -146,6 +146,31 @@
       
       }
       ```
+      - 내부 클래스는 `getInstance()`에서 처음 참조되는 순간에 **초기화**되므로 지연 초기화가 되고(클래스 로딩 자체는 더 일찍 일어날 수 있지만, 정적 필드 초기화 시점은 최초 사용 시점으로 보장된다 — JLS 12.4.1), 클래스 초기화 과정은 JVM이 락으로 보호하기 때문에 개발자가 동기화 코드를 쓰지 않아도 스레드 세이프하다. DCL보다 간결해 실무에서 선호되는 방식이다.
+- 싱글톤이 깨지는 경우와 enum 싱글톤
+  - 자바에서 흔히 쓰는 `private` 생성자 기반 구현은 두 가지 경로로 깨질 수 있다.
+    - 리플렉션 : `setAccessible(true)`로 private 생성자의 접근 제한을 풀고 강제로 호출하면 새 인스턴스를 만들 수 있다.
+    - 역직렬화 : 직렬화된 싱글톤 객체를 역직렬화하면 생성자를 거치지 않고 새로운 인스턴스가 만들어진다. (`readResolve()`를 구현해 방어할 수 있다.)
+  - `enum`으로 싱글톤을 구현하면 두 문제를 모두 언어 차원에서 막을 수 있다. JVM이 enum 상수의 유일성을 보장하므로 리플렉션으로 인스턴스를 만들 수 없고(`Constructor.newInstance()`가 enum에 대해 예외를 던진다), 역직렬화 시에도 기존 상수를 그대로 반환한다. 또한 클래스 초기화 메커니즘이 유일성과 스레드 안전성을 보장하므로 별도 동기화가 필요 없다.
+  - ``` java
+    public enum Singleton {
+        INSTANCE;
+
+        public void doSomething() { /* ... */ }
+    }
+    ```
+  - 참고로 enum 싱글톤도 **지연 초기화된다.** enum 상수는 클래스가 로딩될 때가 아니라 해당 enum 클래스를 처음 사용하는 시점에 생성되므로(Holder 방식과 동일한 클래스 초기화 메커니즘), "enum은 즉시 생성되어 무겁다"는 설명은 정확하지 않다.
+  - 다만 단점은 있다. enum은 다른 클래스를 상속할 수 없고, 생성자에 외부 인자를 넘기거나 초기화 시점을 코드로 직접 제어할 수 없으며, 상수가 여러 개면 그중 하나만 써도 전부 함께 생성된다.
+- 싱글톤 패턴 vs 스프링의 싱글톤 레지스트리
+  - GoF 싱글톤 패턴은 `static` 메서드로 **클래스 스스로** 인스턴스를 하나로 제한한다. 그래서 테스트 시 가짜 객체로 대체하기 어렵고, 클라이언트가 구체 클래스에 직접 의존(`Singleton.getInstance()`)하게 되어 DIP를 위반한다.
+  - 참고로 GoF 원전은 생성자를 `protected`로 두어 **서브클래싱을 오히려 장점으로 제시**한다. 자바에서 흔히 말하는 "싱글톤은 상속이 불가능하다"는 제약은 생성자를 `private`으로 막는 자바식 구현의 특성이며, 패턴 자체의 속성은 아니다.
+  - 스프링은 이 방식을 쓰지 않고, **컨테이너가 빈을 하나만 만들어 관리**하는 싱글톤 레지스트리 방식을 택한다. 따라서 평범한 자바 클래스(POJO)로 두어도 되고, `private` 생성자가 필요 없고, 인터페이스 기반으로 주입받을 수 있어 테스트 시 다른 구현체로 교체할 수 있다.
+  - 즉 스프링은 "인스턴스를 하나만 쓴다"는 이점은 유지하면서, 자바식 싱글톤 구현의 단점(구체 클래스에 대한 강한 결합, 테스트 어려움, private 생성자로 인한 상속 제약)을 걷어낸 것이다.
+  - 범위의 차이도 있다. GoF 싱글톤은 클래스 로더 단위로 하나이고, 스프링 싱글톤은 **컨테이너(ApplicationContext) 단위로 하나**다. 따라서 컨테이너가 두 개면 같은 타입의 빈이 두 개 존재할 수 있다.
+- 싱글톤은 상태를 가지면 안 되는 이유
+  - 싱글톤 빈은 모든 요청(스레드)이 **같은 인스턴스를 공유**하므로, 특정 요청의 데이터를 인스턴스 필드에 저장하면 다른 요청이 그 값을 읽거나 덮어쓰는 심각한 버그가 발생한다.
+  - 따라서 싱글톤은 **무상태(Stateless)로 설계**해야 한다. 요청별 데이터는 필드가 아니라 메서드의 지역 변수·매개변수·반환값으로 다루고, 꼭 공유 상태가 필요하면 동기화하거나 `ThreadLocal`을 사용한다.
+  - "스프링 빈에 상태를 두면 안 된다"고 하는 이유도 바로 이 공유 인스턴스로 인한 동시성 문제 때문이다.
 - Ref.
 [Caffeine Overflow](https://caffeineoverflow.tistory.com/50)
 <br><br><br>
@@ -387,6 +412,51 @@
 - 템플릿 메서드 패턴의 단점
   - 상위 클래스 변화가 생길 경우, 모든 하위 클래스를 수정해야 할 수도 있다.
   - 부모 클래스의 기능을 사용하지 않더라도 상속관계가 되기 때문에 부모 클래스와 강한 의존관계가 형성된다.
+- 구현 예시
+  ``` java
+  public abstract class DataProcessor {
+
+      // 템플릿 메서드: 전체 흐름(알고리즘의 골격)을 정의하며, 보통 final로 변경을 막는다
+      public final void process() {
+          long start = System.currentTimeMillis();
+
+          load();      // 하위 클래스가 구현
+          transform(); // 하위 클래스가 구현
+          save();      // 하위 클래스가 구현
+
+          if (needsLogging()) { // 후크 메서드: 필요하면 하위 클래스가 재정의
+              System.out.println("소요 시간: " + (System.currentTimeMillis() - start) + "ms");
+          }
+      }
+
+      protected abstract void load();
+      protected abstract void transform();
+      protected abstract void save();
+
+      // 후크 메서드(Hook Method): 기본 동작을 제공하되 재정의를 허용한다
+      protected boolean needsLogging() {
+          return true;
+      }
+  }
+
+  public class CsvDataProcessor extends DataProcessor {
+      @Override protected void load()      { System.out.println("CSV 파일 읽기"); }
+      @Override protected void transform() { System.out.println("CSV 데이터 변환"); }
+      @Override protected void save()      { System.out.println("DB에 저장"); }
+  }
+  ```
+- 후크 메서드(Hook Method)
+  - 추상 메서드처럼 반드시 구현해야 하는 것은 아니지만, 하위 클래스가 **필요할 때만 재정의해 흐름에 개입**할 수 있도록 상위 클래스가 열어두는 메서드다.
+  - 기본 구현을 비워두거나 기본값을 반환하게 해두므로, 하위 클래스는 관심 있는 지점만 선택적으로 바꿀 수 있다. 템플릿 메서드 패턴의 유연성을 끌어올리는 장치다.
+- 자바와 스프링에서의 실제 사례
+  - `HttpServlet` : `service()` 메서드가 요청 방식을 판별해 `doGet()`, `doPost()` 등을 호출하는 전체 흐름을 정의하고, 개발자는 필요한 메서드만 재정의한다.
+  - `AbstractList`, `AbstractMap` 등 자바 컬렉션의 추상 골격 구현 클래스들도 공통 알고리즘을 상위에 두고 핵심 연산만 하위에 맡기는 구조다.
+  - 스프링 시큐리티의 `AbstractAuthenticationProcessingFilter`처럼 `Abstract~`로 시작하는 많은 클래스가 이 패턴을 사용한다.
+- "스프링의 JdbcTemplate·RestTemplate도 템플릿 메서드 패턴인가?"
+  - 이름은 Template이지만, 엄밀히는 **템플릿/콜백 패턴(Template-Callback)** 이며 이는 전략 패턴의 변형이다.
+  - 템플릿 메서드 패턴은 변하는 부분을 **상속으로** 채우지만, 템플릿/콜백은 변하는 부분을 **익명 클래스나 람다(콜백 객체)로 매번 전달**해 채운다. 즉 상속이 아니라 합성으로 해결하는 구조다.
+  - 예를 들어 `jdbcTemplate.query(sql, rowMapper)`에서 커넥션 획득·예외 변환·자원 반납 같은 "변하지 않는 절차"는 템플릿이 담당하고, "조회 결과를 객체로 어떻게 매핑할지"라는 변하는 부분만 `RowMapper` 콜백으로 넘긴다.
+  - 이 방식을 쓰면 매번 클래스를 상속할 필요 없이 호출 시점마다 다른 동작을 끼워 넣을 수 있어, 반복적인 보일러플레이트를 제거하면서도 유연성을 확보할 수 있다.
 - 템플릿 메서드 패턴과 전략 패턴
   - 전략 패턴은 합성(composition)을 통해 해결책을 강구하며, 템플릿 메서드 패턴은 상속(inheritance)을 통해 해결책을 제시한다.
   - 전략 패턴은 클라이언트와 객체 간의 결합이 느슨한 반면, 템플릿 메서드 패턴에서는 두 모듈이 더 밀접하게 결합된다.
@@ -421,6 +491,55 @@
 - 전략 패턴의 단점
   - Strategy 객체를 생성하고 관리하는데 추가적인 비용이 발생할 수 있다.
   - 클라이언트 코드에서 적절한 알고리즘을 선택하는 로직이 복잡해질 수 있다.
+- 구현 예시
+  ``` java
+  // Strategy: 교체 가능한 알고리즘의 인터페이스
+  public interface PaymentStrategy {
+      void pay(int amount);
+  }
+
+  // ConcreteStrategy
+  public class CardPayment implements PaymentStrategy {
+      @Override
+      public void pay(int amount) {
+          System.out.println("카드로 " + amount + "원 결제");
+      }
+  }
+
+  public class KakaoPayment implements PaymentStrategy {
+      @Override
+      public void pay(int amount) {
+          System.out.println("카카오페이로 " + amount + "원 결제");
+      }
+  }
+
+  // Context: 전략을 가지고 있다가 실행만 위임한다
+  public class PaymentService {
+      private PaymentStrategy strategy;
+
+      public void setStrategy(PaymentStrategy strategy) { // 런타임에 교체 가능
+          this.strategy = strategy;
+      }
+
+      public void processPayment(int amount) {
+          strategy.pay(amount); // 어떤 구현체인지 알지 못한 채 호출한다
+      }
+  }
+
+  // 사용
+  PaymentService service = new PaymentService();
+  service.setStrategy(new KakaoPayment());
+  service.processPayment(10000); // 카카오페이로 10000원 결제
+  ```
+  - 새로운 결제 수단이 추가되어도 `PaymentStrategy`를 구현한 클래스만 만들면 되고, `PaymentService`는 전혀 수정되지 않는다. 이것이 전략 패턴이 OCP를 만족시키는 지점이다.
+- 자바와 스프링에서의 실제 사례
+  - `Comparator` : `Collections.sort(list, comparator)`나 `list.sort(comparator)`에서 "어떤 기준으로 정렬할지"를 외부에서 주입받는 구조가 전형적인 전략 패턴이다. 정렬 알고리즘(Context)은 그대로 두고 비교 기준(Strategy)만 교체한다. 람다를 넘기는 것도 사실상 전략을 주입하는 것이다.
+  - 스프링의 DI 자체가 전략 패턴 구조다 : 서비스가 인터페이스 타입으로 의존성을 주입받고, 어떤 구현체를 꽂을지는 외부(스프링 컨테이너)가 결정한다. `PasswordEncoder`(BCrypt/Noop 등), `PlatformTransactionManager`(JDBC/JPA 등)처럼 "인터페이스는 하나, 구현체는 여러 개이고 설정으로 바꿀 수 있는" 구조가 모두 여기에 해당한다.
+  - 스프링에서 전략을 여러 개 등록해두고 골라 쓰는 것도 일반적이다. 같은 인터페이스의 구현체들을 `List<PaymentStrategy>`나 `Map<String, PaymentStrategy>`로 주입받으면, 요청 값에 따라 적절한 전략을 꺼내 쓰면서 `if-else` 분기를 제거할 수 있다.
+- "전략 패턴과 템플릿 메서드 패턴 중 왜 전략 패턴이 더 선호되는가?"
+  - 템플릿 메서드는 상속으로 해결하므로 자바의 **단일 상속 제약**에 걸리고, 부모 클래스가 바뀌면 모든 자식이 영향을 받는 강한 결합이 생긴다.
+  - 전략 패턴은 합성(composition)으로 해결하므로 상속 제약이 없고, **런타임에 전략을 교체**할 수 있다. 템플릿 메서드는 컴파일 시점에 상속 구조로 고정되어 실행 중 교체가 불가능하다.
+  - 또한 전략은 독립된 객체이므로 단독으로 테스트하거나 다른 Context에서 재사용하기 쉽다. "상속보다 합성을 선호하라"는 객체지향 설계 원칙이 적용되는 대표적인 사례다.
 - Ref.
 [DevSeoRex](https://velog.io/@ch4570/%EC%A0%84%EB%9E%B5-%ED%8C%A8%ED%84%B4Strategy-Pattern-%EC%96%B4%EB%96%BB%EA%B2%8C-%EC%A0%81%EC%9A%A9%ED%95%A0-%EC%88%98-%EC%9E%88%EC%9D%84%EA%B9%8C),
 [카일](https://velog.io/@kyle/%EB%94%94%EC%9E%90%EC%9D%B8-%ED%8C%A8%ED%84%B4-%EC%A0%84%EB%9E%B5%ED%8C%A8%ED%84%B4%EC%9D%B4%EB%9E%80),
