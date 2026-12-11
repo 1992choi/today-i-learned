@@ -1,5 +1,5 @@
 ## Java의 특징
-- 객체 지향 언어로써 캡슐화, 상속, 다형성 기능을 완벽하게 지원한다.
+- 객체 지향 언어로써 캡슐화, 상속, 추상화, 다형성을 지원한다. (각각의 의미는 아래 `객체지향의 4대 특징` 항목에서 정리한다.)
 - JVM에서 동작하기 때문에 운영체제와 상관없이 독립적으로 작동하여 이식성이 높다.
 - Garbage Collector에 의해 메모리가 관리된다.
 - Ref.
@@ -121,6 +121,22 @@
   - 동등성(Equality)은 두 객체의 값이 같음을 의미한다.
 - JAVA에서의 동일성과 동등성
   - 동일성은 '=='로, 동등성은 'equals'로 확인 가능하다.
+  - 단, `equals()`를 재정의하지 않으면 `Object.equals()`의 기본 구현이 `==`와 똑같이 참조를 비교하므로, 동등성 비교가 의도대로 동작하려면 클래스가 `equals()`(그리고 `hashCode()`)를 재정의해야 한다. `String`이나 래퍼 클래스처럼 이미 재정의된 클래스는 값 비교가 된다.
+  - 예제코드
+    ``` java
+    class Point {           // equals()를 재정의하지 않은 클래스
+        int x;
+        Point(int x) { this.x = x; }
+    }
+
+    Point p1 = new Point(1), p2 = new Point(1);
+    System.out.println(p1 == p2);      // false (동일성: 서로 다른 인스턴스)
+    System.out.println(p1.equals(p2)); // false (재정의하지 않아 ==와 동일하게 동작)
+
+    String s1 = new String("a"), s2 = new String("a");
+    System.out.println(s1 == s2);      // false
+    System.out.println(s1.equals(s2)); // true  (String은 equals()가 값 비교로 재정의되어 있다)
+    ```
 - Ref.
 [도둑탈을 쓴 애쉬](https://xxeol.tistory.com/15)
 <br><br><br>
@@ -158,7 +174,7 @@
 
 ## String Pool
 - String Pool이란?
-  - String Pool은 String 문자열이 존재하는 영역(JVM 힙 메모리에 존재)을 뜻한다.
+  - String Pool은 같은 내용의 문자열 리터럴을 하나의 객체로 공유하기 위해 JVM이 관리하는 영역이다. Java 6까지는 PermGen에 있었지만 Java 7부터 Heap으로 이동했다. 즉 String Pool도 Heap 안에 있으며, "Pool에 있다"와 "Heap에 있다"는 **Heap 내에서 Pool로 관리되는지 여부**의 차이로 이해해야 한다.
   - 문자열 객체라고 모두 String Pool에 저장되는 것은 아니다. 리터럴 문자열(= 쌍 따옴표를 이용해 선언한 문자)은 저장 대상이지만 String 클래스 생성자를 통해 만들어진 문자열은 대상이 아니다.
   - ![image](https://github.com/1992choi/today-i-learned/assets/27760576/a77b2b23-7a2b-4b73-aaf3-b2352f955329)
     - s1과 s2는 리터럴로 생성되었기에 String Pool에 저장되어 재사용되므로 동일성을 보장한다.
@@ -177,7 +193,8 @@
         System.out.println(s1.equals(s3)); // true
       }
       ```
-  - 리터럴을 사용해서 만든 문자열에 추가 연산을 할 경우에는 String Pool이 아닌 Heap영역에 저장되기 때문에 문자열 연산이 필요한 경우에는 StringBuffer 또는 StringBuilder를 사용해야한다.
+  - 리터럴로 만든 문자열에 연산을 수행해 만들어진 결과 문자열은 Pool에 등록되지 않고 Heap에 일반 객체로 생성된다. 따라서 연산 결과끼리는 내용이 같아도 `==` 비교가 false가 되며, 연산이 반복되면 그만큼 객체가 쌓이므로 문자열 조립에는 StringBuilder(또는 StringBuffer)를 사용해야 한다.
+  - 참고로 `intern()`을 호출하면 Heap에 있는 문자열을 Pool에 등록(또는 이미 있으면 그 참조를 반환)해 공유시킬 수 있다.
 - Ref.
 [hjtree.log](https://velog.io/@jeb1225/JAVA-String-Pool)
 <br><br><br>
@@ -190,13 +207,21 @@
   - 적용대상 : 필드, 생성자, 메서드, 클래스
 - protected
   - 같은 패키지 또는 다른 패키지이지만 해당 클래스를 상속받은 자식 클래스에서의 접근을 허용한다.
-  - 적용대상 : 필드, 생성자, 메서드
+  - 적용대상 : 필드, 생성자, 메서드, 중첩 클래스
 - default
   - 같은 패키지 내에서의 접근을 허용한다.
   - 적용대상 : 필드, 생성자, 메서드, 클래스
 - private
   - 같은 클래스 내에서의 접근만 허용한다.
-  - 적용대상 : 필드, 생성자, 메서드
+  - 적용대상 : 필드, 생성자, 메서드, 중첩 클래스
+- 접근 범위 정리
+  - 넓은 순서로 `public > protected > default(package-private) > private`이다.
+  - 최상위(top-level) 클래스에는 `public`과 `default`만 붙일 수 있고, `protected`·`private`는 중첩 클래스에만 사용할 수 있다.
+- protected의 자주 놓치는 제약
+  - 다른 패키지의 자식 클래스에서 부모의 `protected` 멤버에 접근할 때는, **자기 자신(또는 자기 타입의 하위) 인스턴스를 통해서만** 접근할 수 있다. 부모 타입 변수를 통해 접근하려 하면 컴파일 에러가 난다.
+  - 즉 "다른 패키지의 자식이면 무조건 접근 가능"이 아니라 "자기 계층의 객체를 통해서만 가능"하다는 제약이 붙는다.
+- 왜 필드를 private으로 두는가
+  - 외부에서 필드를 직접 바꾸지 못하게 막고 메서드를 통해서만 상태를 변경하도록 하면, 값의 유효성 검증이나 변경 규칙을 한곳에서 강제할 수 있다. 이것이 캡슐화와 정보 은닉의 실질적인 이유다.
 - Ref.
 [Caffeine Overflow](https://caffeineoverflow.tistory.com/46)
 <br><br><br>
@@ -208,11 +233,17 @@
   - Java에서는 불변성을 확보하거나 동작을 제한할 수 있는 final 키워드를 제공한다.
   - final 키워드는 변수(variable), 메서드(method), 클래스(class)에 사용할 수 있다.
 - final 변수
-  - 변수에 final 키워드를 사용할 경우, 더 이상 값을 변경하지 못하도록 제한할 수 있다.
+  - 변수에 final 키워드를 사용할 경우, 한 번 값이 할당된 뒤에는 변경하지 못하도록 제한할 수 있다.
+  - 선언 시점에 값을 주지 않고 비워둘 수도 있다(blank final). 이 경우 **인스턴스 필드는 생성자나 인스턴스 초기화 블록에서**, **static 필드는 static 초기화 블록에서** 반드시 한 번 초기화해야 하며, 그렇지 않으면 컴파일 에러가 난다. 덕분에 "생성 시점에 값이 정해지고 이후 바뀌지 않는" 객체를 만들 수 있다.
+  - 지역 변수에 붙이면 재할당을 막는데, 람다나 익명 클래스가 지역 변수를 캡처할 때는 그 변수가 final이거나 사실상 final(effectively final)이어야 한다는 제약과 연결된다.
+- 참조형 변수에 final을 붙였을 때의 함정
+  - `final`은 **참조(어떤 객체를 가리키는지)만 고정**하며, 그 객체 내부의 상태까지 불변으로 만들어주지는 않는다.
+  - 예를 들어 `final List<String> list = new ArrayList<>();` 에서 `list = new ArrayList<>()`처럼 다른 객체로 바꾸는 것은 불가능하지만, `list.add("a")`로 내용을 바꾸는 것은 얼마든지 가능하다.
+  - 따라서 진짜 불변 객체를 만들려면 필드를 final로 선언하는 것만으로는 부족하고, 가변 객체를 필드로 가질 경우 방어적 복사나 불변 컬렉션을 함께 사용해야 한다. (아래 `불변 객체(Immutable Object)` 항목 참고)
 - final 메서드
-  - 메서드에 final 키워드를 사용할 경우, 재정의를 제한할 수 있다.
+  - 메서드에 final 키워드를 사용할 경우, 하위 클래스에서의 재정의를 제한할 수 있다. 상속 구조에서 반드시 지켜져야 하는 로직(예: 템플릿 메서드 패턴의 전체 흐름)을 고정하는 데 쓰인다.
 - final 클래스
-  - 클래스에 final 키워드를 사용할 경우, 상속을 제한할 수 있다.
+  - 클래스에 final 키워드를 사용할 경우, 상속을 제한할 수 있다. `String`, 래퍼 클래스들이 final로 선언된 대표적인 예이며, 하위 클래스가 동작을 바꿔 불변성이나 보안 전제를 깨뜨리는 것을 막는 효과가 있다.
 - Ref.
 [Caffeine Overflow](https://caffeineoverflow.tistory.com/44)
 <br><br><br>
@@ -465,7 +496,30 @@
     ```
 - 제네릭(Generic)의 장점
   - 컴파일 시점에 타입 검사를 통한 예외 방지
+    - 제네릭이 없다면 컬렉션에 아무 타입이나 담을 수 있어, 꺼내 쓰는 시점에야 `ClassCastException`이 런타임에 터진다. 제네릭은 이 오류를 컴파일 시점으로 앞당겨준다.
   - 불필요한 캐스팅 제거
+    - 꺼낼 때마다 `(String)`처럼 형변환하지 않아도 되므로 코드가 간결해지고 실수 가능성이 줄어든다.
+- 제네릭 메서드
+  - 클래스 전체가 아니라 특정 메서드에만 타입 파라미터를 둘 수 있다. 반환 타입 앞에 타입 파라미터를 선언한다.
+  - ``` java
+    public static <T> void printAll(List<T> list) {
+        for (T item : list) System.out.println(item);
+    }
+    ```
+- 바운디드 타입 파라미터(Bounded Type Parameter)
+  - `<T extends Number>`처럼 타입 파라미터가 특정 타입의 하위여야 한다는 제약을 걸 수 있다.
+  - 제약을 걸면 그 상위 타입의 메서드를 호출할 수 있게 된다는 점이 중요하다. 아무 제약 없는 `<T>`는 `Object`의 메서드만 쓸 수 있지만, `<T extends Number>`는 `intValue()` 같은 메서드를 호출할 수 있다.
+  - ``` java
+    public static <T extends Number> double sum(List<T> list) {
+        double total = 0;
+        for (T n : list) total += n.doubleValue(); // 제약 덕분에 호출 가능
+        return total;
+    }
+    ```
+- 제네릭의 한계
+  - 자바의 제네릭은 컴파일 시점에만 존재하고 런타임에는 타입 정보가 지워진다(타입 소거). 그래서 `new T()`로 인스턴스를 만들거나 `list instanceof List<String>`처럼 타입 인자를 런타임에 검사하는 것이 불가능하다.
+  - 기본 타입(primitive)은 타입 인자로 쓸 수 없어 `List<int>`가 아니라 `List<Integer>`를 써야 하며, 이 때문에 박싱 비용이 발생한다.
+  - 타입 소거와 와일드카드(`? extends`, `? super`)의 상세한 내용은 아래 `제네릭의 타입 소거(Type Erasure)와 와일드카드` 항목에서 정리한다.
 - Ref.
 [Caffeine Overflow](https://caffeineoverflow.tistory.com/128)
 <br><br><br>
@@ -562,9 +616,10 @@
     - 메서드를 만드는 과정없이 한 번에 처리할 수 있기 때문에 생산성이 높아진다.
     - 병렬프로그래밍이 용이하다.
   - 단점
-    - 람다를 사용하면서 만든 익명 함수는 재사용이 불가능하다.
-    - 디버깅이 어렵다.
-    - 익명 함수는 재사용이 불가능하기 때문에 람다를 무분별하게 사용할 경우, 비슷한 함수가 중복 생성될 수 있다.
+    - 람다식은 이름이 없어 선언한 자리에서만 쓰이므로, 그대로 두면 재사용할 수 없다. (변수에 담거나 메서드로 추출해 메서드 참조로 넘기면 재사용은 가능하다.)
+    - 위와 같은 이유로 람다를 무분별하게 인라인으로만 쓰면, 비슷한 로직이 여러 곳에 중복되기 쉽다.
+    - 스택 트레이스에 의미 있는 메서드 이름 대신 `lambda$...` 형태로 찍혀 디버깅이 상대적으로 어렵다.
+    - 람다 본문이 길어지면 오히려 가독성이 떨어지므로, 길어질 경우 메서드로 추출해 메서드 참조로 전달하는 것이 좋다.
 - 예제코드
   - ``` java
     interface SquareIF {
@@ -668,11 +723,11 @@
     - map()
       - 스트림의 각 요소마다 수행할 연산을 구현할 때 사용
     - flatMap()
-      - 스트림 요소를 새로운 요소로 대체한 스트림을 생성
+      - 각 요소를 여러 요소(스트림)로 펼친 뒤 하나로 이어붙여, 중첩 구조를 평탄화한 스트림을 생성 (예: `[[1,2],[3,4]]` → `[1,2,3,4]`). 요소를 1:1로 변환하는 map과 달리 1:N으로 펼친다는 점이 핵심이다.
     - limit()
-      - 스트림의 시작 요소로 부터 인자로 전달된 인덱스까지의 요소를 추출해 새로운 스트림을 생성
+      - 인덱스가 아니라 **개수** 기준으로, 앞에서부터 인자로 전달된 개수만큼의 요소만 남긴 스트림을 생성 (예: `limit(3)`은 앞 3개)
     - skip()
-      - 스트림의 시작 요소로 부터 인자로 전달된 인덱스 까지를 제외하고 새로운 스트림을 생성
+      - 인덱스가 아니라 **개수** 기준으로, 앞에서부터 인자로 전달된 개수만큼의 요소를 건너뛴 나머지로 스트림을 생성 (예: `skip(2)`는 앞 2개를 버린다)
     - sorted()
       - 스트림 요소를 정렬하는 method로 기본적으로 오름차순으로 정렬
     - peek()
@@ -701,7 +756,7 @@
       - 스트림 원소들의 합계 / 평균을 구하는 메서드로, `Stream<T>`가 아닌 IntStream, LongStream, DoubleStream과 같은 기본형 특화 스트림에만 존재한다. (예: `Stream<Integer>`.sum()은 컴파일 에러이며, mapToInt() 등으로 변환 후 사용해야 한다.)
     - collect()
       - 스트림의 결과를 모으기 위한 메서드
-  - [샘플코드](https://github.com/1992choi/java/blob/master/src/basic/clazz/object/EqualsEx.java)
+  - 샘플코드 : [StreamSample](https://github.com/1992choi/java/blob/master/src/basic/stream/StreamSample.java), [중간 연산](https://github.com/1992choi/java/blob/master/src/basic/stream/IntermediateOperation.java), [최종 연산](https://github.com/1992choi/java/blob/master/src/basic/stream/TerminalOperation.java), [collect](https://github.com/1992choi/java/blob/master/src/basic/stream/CollectEx.java)
 - Ref.
 [Caffeine Overflow](https://caffeineoverflow.tistory.com/135)
 <br><br><br>
@@ -1056,6 +1111,11 @@
   - 주로 동적 메모리 영역인 Heap 영역을 대상으로 동작한다.
   - GC가 실행되면 stop-the-world가 발생한다.
     - `stop-the-world란 GC를 실행하기 위해 JVM이 모든 애플리케이션 실행을 멈추는 것을 말한다.`
+- GC는 무엇을 쓰레기로 판단하는가? (GC Root와 Reachability)
+  - GC는 "참조 카운트가 0인 객체"를 찾는 방식이 아니라, **GC Root로부터 참조를 따라가며 도달할 수 있는지(Reachability)** 를 기준으로 판단한다. 도달 가능하면 reachable(살아있는 객체), 도달할 수 없으면 unreachable(수거 대상)로 본다.
+  - GC Root가 되는 것들 : 실행 중인 스레드의 스택에 있는 지역 변수와 매개변수, 클래스의 static 변수, JNI 참조, 그리고 모니터 락을 보유한 객체 등 "밖에서 확실히 사용 중이라고 볼 수 있는 시작점"들이다.
+  - 참조 카운팅 방식을 쓰지 않는 이유는 **순환 참조** 때문이다. A와 B가 서로만 참조하고 외부에서는 아무도 둘을 참조하지 않는 경우, 참조 카운트는 1씩 남아있어 수거되지 않지만 Reachability 기준으로는 GC Root에서 도달할 수 없으므로 정상적으로 수거된다.
+  - 이 때문에 "사용이 끝났는데도 static 컬렉션이나 캐시, 등록해둔 리스너가 객체를 계속 참조하고 있는" 상황이 메모리 누수가 된다. 논리적으로는 안 쓰는 객체인데 GC Root에서 도달 가능하므로 GC가 수거하지 않는 것이다. (아래 `참조 유형(Strong, Soft, Weak, Phantom)과 메모리 누수` 항목 참고)
 - JVM Heap 메모리 구성
   - ![image](https://github.com/1992choi/today-i-learned/assets/27760576/005dc2f5-884b-4b80-9216-90072bdf1fef)
   - Young Generation
@@ -1089,9 +1149,14 @@
   - CMS(Concurrent Mark Sweep) GC
     - Stop The World로 Java Application이 멈추는 현상을 줄이고자 만든 GC이다.
     - 접근가능한(Reachable) 객체를 한번에 찾지 않고 나눠서 찾는 방식을 사용한다.
-  - G1 GC
+    - 단, 메모리 단편화와 높은 CPU 사용량 문제로 JDK 9에서 deprecated되고 **JDK 14에서 완전히 제거**되었다. 현재 JDK에서는 `-XX:+UseConcMarkSweepGC` 옵션 자체가 인식되지 않으므로, 이력으로만 알아두면 된다.
+  - G1(Garbage First) GC
     - Java 9+ 의 default GC이다.
     - 전체 Heap에 대해서 탐색하지 않고 부분적으로 Region 단위로 탐색하여, 각각의 Region에만 GC가 발생한다.
+    - Heap을 동일한 크기의 Region으로 나누고, 쓰레기가 가장 많은(= 회수 효율이 높은) Region부터 수집하기 때문에 "Garbage First"라는 이름이 붙었다. 목표 최대 정지 시간(`-XX:MaxGCPauseMillis`)을 설정하면 그 범위를 지키려고 수집 범위를 조절한다.
+  - ZGC / Shenandoah
+    - 수십 GB~수 TB 규모의 Heap에서도 정지 시간을 수 밀리초 이하로 억제하는 것을 목표로 설계된 저지연(Low-Latency) GC다. 객체를 옮기는 작업(Compaction)까지 애플리케이션 스레드와 병행해 수행하는 것이 핵심이다.
+    - ZGC는 JDK 15에서 정식화되었고, JDK 21부터는 세대 구분을 도입한 Generational ZGC가 추가되었다. 정지 시간이 중요한 서비스에서 G1의 대안으로 검토된다.
 - Ref.
 [Naver D2](https://d2.naver.com/helloworld/1329),
 [오리엔탈킴의 대충 IT 지식과 일상](https://kim-oriental.tistory.com/48),
@@ -1251,7 +1316,7 @@
   - 장점
     - 유연성과 확장성
       - 구체적인 클래스를 알지 못해도 동적으로 클래스를 만들어서 의존 관계를 맺어줄 수 있다.
-      - 개발 규모가 큰 스프링인 경우, 리플렉션을 이용한 Dynamic proxy를 통해서 @AutoWired, @Service, @Controller, @Repository와 같은 DI 어노테이션을 활용할 수 있다.
+      - 개발 규모가 큰 스프링인 경우, 리플렉션을 이용한 Dynamic proxy를 통해서 @Autowired, @Service, @Controller, @Repository와 같은 DI 어노테이션을 활용할 수 있다.
     - 접근 제어자에 상관없이 테스트 가능
       - 접근 제어자가 private이더라도 얼마든지 접근해서 조작할 수 있다.
   - 단점
@@ -1275,8 +1340,8 @@
   - 객체의 값을 기준으로 동등 비교를 하기 원한다면 equals()를 오버라이딩하여 주소 비교가 아닌 필드값을 비교하도록 변경해야한다.
   - [샘플코드](https://github.com/1992choi/java/blob/master/src/basic/clazz/object/EqualsEx.java)
 - hashCode()
-  - 객체의 주소 값을 이용해서 해싱(hashing) 기법을 통해 해시 코드를 만든 후 반환한다.
-  - 해시코드는 주소값 등을 기반으로 만든 정수값이지만, int 범위(32비트)로 한정되어 있어 서로 다른 객체라도 같은 해시 코드를 가질 수 있다(해시 충돌). Object.hashCode()의 계약상으로도 서로 다른 객체가 동일한 해시코드를 가지는 것을 금지하지 않는다.
+  - 재정의하지 않으면 각 인스턴스를 구별하기 위한 정수값을 JVM이 만들어 반환한다. 흔히 "객체의 주소값 기반"이라고 설명되지만 이는 정확하지 않다. HotSpot의 기본 구현은 주소를 쓰지 않고 난수(스레드별 PRNG)로 값을 만들어 **객체 헤더에 캐싱**해두고 이후 같은 값을 돌려준다. (주소 기반이었다면 GC로 객체가 이동할 때 해시코드가 바뀌어, "같은 객체는 항상 같은 해시코드"라는 계약을 지킬 수 없다.)
+  - 해시코드는 int 범위(32비트)로 한정되어 있어 서로 다른 객체라도 같은 해시 코드를 가질 수 있다(해시 충돌). Object.hashCode()의 계약상으로도 서로 다른 객체가 동일한 해시코드를 가지는 것을 금지하지 않는다.
   - [샘플코드](https://github.com/1992choi/java/blob/master/src/basic/clazz/object/HashCodeEx.java)
 - equals()와 hashCode() 재정의의 필요성
   - 앞서 equals()를 재정의하면 값이 같은 객체는 동등한 객체로 판단되는 것을 확인할 수 있었다.
@@ -1888,7 +1953,8 @@
   - `WeakReference`로 감싼 객체는, 강한 참조가 없어지면 다음 GC 사이클에서 메모리 상태와 무관하게 바로 수거 대상이 된다.
   - `WeakHashMap`은 key를 약한 참조로 보관하여, 외부에서 key를 더 이상 참조하지 않으면 해당 엔트리가 자동으로 제거된다.
 - 팬텀 참조(Phantom Reference)
-  - `PhantomReference`로 감싼 객체는 `finalize()`가 호출된 이후에도 메모리에서 바로 제거되지 않고, `get()`은 항상 null을 반환한다.
+  - `PhantomReference`로 감싼 객체는 GC가 "수거해도 된다"고 판단한 이후에도 메모리에서 바로 제거되지 않고 큐에 등록되며, `get()`은 항상 null을 반환한다. 객체가 실제로 사라지기 직전 시점을 알 수 있어 자원 정리 용도로 쓰인다.
+  - 과거에는 이 자리에서 `finalize()`가 함께 언급되었지만, `finalize()`는 호출 시점을 보장할 수 없고 성능·보안 문제가 있어 Java 9에서 deprecated, Java 18에서 제거 예정(deprecated for removal)으로 지정되었다. 현재는 `try-with-resources`나 `java.lang.ref.Cleaner`를 사용하는 것이 권장된다.
   - 객체가 실제로 메모리에서 제거되기 직전에 추가적인 정리 작업(리소스 해제 등)을 수행하기 위해 `ReferenceQueue`와 함께 사용된다.
 - 자바에서 메모리 누수가 발생하는 대표적인 사례
   - Static 컬렉션에 객체를 계속 추가만 하고 제거하지 않는 경우 : static 필드는 애플리케이션 종료 전까지 GC Root로 간주되어, 참조된 객체가 계속 수거되지 않는다.
@@ -1942,8 +2008,11 @@
     ```
   - 기존 코드를 블로킹 스타일로 그대로 작성해도, 가상 스레드 위에서 실행하면 WebFlux 같은 리액티브 프로그래밍 없이도 높은 동시성을 얻을 수 있다는 것이 핵심 장점이다.
 - 주의사항 - Pinning
-  - `synchronized` 블록/메서드 안에서 블로킹 작업을 수행하면, 가상 스레드가 캐리어 스레드에서 내려오지 못하고 캐리어 스레드를 그대로 점유(Pinning)하게 되어 가상 스레드의 이점이 사라진다.
-  - 이런 경우 `synchronized` 대신 `ReentrantLock` 같은 `java.util.concurrent.locks` 기반의 락을 사용하는 것이 권장된다.
+  - 모든 블로킹이 Unmount로 이어지는 것은 아니다. JDK 21 기준으로 다음 두 경우에는 가상 스레드가 캐리어 스레드에서 내려오지 못하고 그대로 점유(Pinning)하게 되어 가상 스레드의 이점이 사라진다.
+    - `synchronized` 블록/메서드 안에서 블로킹 작업을 수행하는 경우
+    - 네이티브 메서드(JNI)나 Foreign Function 호출을 실행하는 경우
+  - 따라서 JDK 21에서는 `synchronized` 대신 `ReentrantLock` 같은 `java.util.concurrent.locks` 기반의 락을 사용하는 것이 권장되었고, `-Djdk.tracePinnedThreads` 옵션으로 고정이 발생하는 지점을 추적할 수 있다.
+  - 이 중 `synchronized`로 인한 Pinning 문제는 **JDK 24에서 해소**되어, 해당 버전 이상에서는 `synchronized` 안에서 블로킹해도 가상 스레드가 정상적으로 Unmount된다.
   - CPU 바운드(연산 집약적) 작업에는 가상 스레드가 플랫폼 스레드 대비 큰 이점이 없으며, 주로 I/O 바운드(대기 시간이 긴) 작업에 효과적이다.
 - Ref.
 <br><br><br>
