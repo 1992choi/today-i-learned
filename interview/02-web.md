@@ -49,7 +49,7 @@
 ## Session과 Cookie
 - Session
   - 저장위치 : 웹 서버
-  - 브라우저를 종료하거나, 서버에서 세션을 삭제했을 때 삭제된다.
+  - 브라우저를 종료하면 Session ID를 담고 있던 세션 쿠키가 사라져 더 이상 그 세션을 찾을 수 없게 된다. 다만 서버에 저장된 세션 객체 자체는 그 즉시 삭제되는 것이 아니라, 설정된 타임아웃이 지나거나 서버가 명시적으로 무효화(`invalidate()`)할 때 제거된다.
   - 각 클라이언트에 고유 Session ID를 부여하고, 이 Session ID로 클라이언트를 구분한다.
   - 동작순서
     1. 클라이언트가 페이지를 요청한다.
@@ -110,7 +110,7 @@
   - 자바 엔터프라이즈 개발을 편하게 해주는 오픈소스
   - 경량급 애플리케이션 프레임워크
 - 특징
-    - 경량 컨테이너로써 자바 객체를 직접 관리한다.
+  - 경량 컨테이너로써 자바 객체를 직접 관리한다.
     - 객체 생성, 소멸과 같은 라이프 사이클을 관리하며 스프링으로부터 필요한 객체를 얻어올 수 있다.
   - 스프링은 Plain Old Java Object 방식의 프레임워크이다.
     - 일반적인 J2EE 프레임워크와 비교해봤을 때, 구현을 위하여 특정 인터페이스를 구현하거나 상속 받을 필요가 없기 때문에 기존에 존재하는 라이브러리 등을 지원하기에 용이하고 가볍다.
@@ -218,7 +218,7 @@
     - 생성자를 통해 의존성을 주입하는 방식으로, 스프링 공식 문서에서도 권장하는 방식이다.
 - 생성자 주입이 권장되는 이유
   - 객체 생성 시점에 필요한 의존성이 모두 주입되어야 하므로, 필드를 `final`로 선언할 수 있어 불변성을 보장할 수 있다.
-  - 의존성이 누락되면 컴파일 시점에 바로 알 수 있고, 순환 참조가 있는 경우 애플리케이션 구동 시점(컨텍스트 초기화 시점)에 바로 예외가 발생하여 문제를 빠르게 발견할 수 있다.
+  - 생성자의 인자를 빠뜨리면 컴파일 자체가 되지 않아 실수를 즉시 알 수 있고, 주입할 빈이 등록되어 있지 않거나 순환 참조가 있는 경우에는 애플리케이션 구동 시점(컨텍스트 초기화 시점)에 바로 예외가 발생하여 문제를 빠르게 발견할 수 있다. (런타임에 특정 요청이 들어왔을 때야 비로소 NPE로 드러나는 필드 주입과 대비되는 지점이다.)
   - 순수 자바 코드(단위 테스트 등)에서도 스프링 컨테이너 없이 `new OrderService(mockRepository)`처럼 생성자를 직접 호출해 필요한 의존성을 주입할 수 있어 테스트가 용이하다.
 - 장점
   - 코드의 재사용성, 유연성이 높아진다.
@@ -476,7 +476,7 @@
   - 클래스 또는 메서드 위에 @Transactional을 붙이면 트랜잭션 기능이 적용된 프록시 객체가 생성되며, 트랜잭션 성공 여부에 따라 Commit 또는 Rollback 작업이 이루어진다.
   - @Transactional에는 Spring AOP의 Proxy방식이 사용된다.
   - Proxy 기반으로 동작하기 때문에 다음과 같은 제약사항이 있다.
-    - 기본적으로 public 메서드에만 적용되며, protected, private, package-private 메서드에는 트랜잭션이 적용되지 않는다.
+    - 메서드 가시성에 제약이 있다. 인터페이스 기반 프록시(JDK Dynamic Proxy)에서는 반드시 `public`이어야 하고, 클래스 기반 프록시(CGLIB)에서는 Spring 5까지 `public`만 적용되었으나 **Spring 6.0부터는 `protected`와 package-private 메서드도 기본적으로 트랜잭션이 적용된다.** 다만 `private`·`final`·`static` 메서드는 프록시로 재정의할 수 없어 어느 방식에서도 적용되지 않는다.
     - Self-Invocation(자기 자신 호출) 문제 : 같은 클래스 내부에서 this.method()와 같이 다른 메서드를 호출하면 프록시 객체를 거치지 않고 실제 객체가 직접 호출되기 때문에 트랜잭션이 적용되지 않는다.
 - 격리 수준 (Isolation Level)
   - DEFAULT
@@ -488,7 +488,8 @@
     - Dirty Read를 방지하기 위해 Commit 된 데이터만 읽을 수 있다.
     - 나머지 부작용(Nonrepeatable read, Phantom read)은 여전히 발생할 수 있다.
   - REPEATABLE READ
-    - 트랜잭션이 완료될 때까지 조회한 모든 데이터에 shared lock이 걸리므로 트랜잭션이 종료될 때까지 다른 트랜잭션은 그 영역에 해당하는 데이터를 수정할 수 없다.
+    - 같은 데이터를 여러 번 조회해도 트랜잭션이 끝날 때까지 일관된 결과를 보장한다(Non-Repeatable Read 방지).
+    - 이 보장을 구현하는 방식은 DB마다 다르다. 락 기반(2PL) 구현에서는 조회한 데이터에 공유 락을 걸어 다른 트랜잭션의 수정을 막지만, MySQL InnoDB나 PostgreSQL처럼 MVCC를 쓰는 DB에서는 **락을 걸지 않고 트랜잭션 시작 시점의 스냅샷을 읽는 방식**으로 보장한다. 즉 "조회한 모든 데이터에 공유 락이 걸린다"는 설명은 MVCC 기반 DB에는 해당하지 않는다. (아래 MVCC 관련 설명 및 `03-database.md`의 MVCC 항목 참고)
     - ANSI SQL 표준 기준으로는 Phantom read 부작용이 여전히 발생한다. 다만 DBMS 구현에 따라 다를 수 있는데, 예를 들어 MySQL InnoDB의 REPEATABLE READ는 next-key lock(레코드 락 + 갭 락)을 사용하여 대부분의 Phantom read를 방지한다.
   - SERIALIZABLE
     - 가장 엄격한 트랜잭션 격리 수준으로, 완벽한 읽기 일관성 모드를 제공한다.
@@ -528,7 +529,7 @@
   - ![image](https://github.com/1992choi/today-i-learned/assets/27760576/d84d0e77-2367-4f49-ae76-4c102288cd41)
   - 클라이언트의 요청은 `Filter → DispatcherServlet → Interceptor → Controller` 순서로 전달되며, 응답은 역순으로 되돌아간다.
 - Filter
-  - 관리 컨테이너: 서블릿(웹) 컨테이너. 스프링 컨텍스트가 아닌 서블릿 스펙(`javax.servlet.Filter`)에 정의된 기술이므로, 스프링과 무관하게 순수 서블릿 환경에서도 사용할 수 있다.
+  - 관리 컨테이너: 서블릿(웹) 컨테이너. 스프링 컨텍스트가 아닌 서블릿 스펙에 정의된 기술이므로, 스프링과 무관하게 순수 서블릿 환경에서도 사용할 수 있다. (패키지는 스프링 부트 2.x까지 `javax.servlet.Filter`, Jakarta EE로 전환된 스프링 부트 3.x부터는 `jakarta.servlet.Filter`다.)
   - DispatcherServlet에 요청이 도달하기 이전(더 바깥쪽)에 동작하기 때문에, 스프링이 관리하는 요청(HandlerMapping, Controller 등)과 무관하게 모든 요청에 적용되는 전역적인 처리에 적합하다.
   - `init()`, `doFilter()`, `destroy()` 메서드를 가지며, `doFilter()` 내부에서 `chain.doFilter(request, response)`를 호출해야 다음 필터(또는 서블릿)로 요청이 전달된다. 호출하지 않으면 요청이 그 지점에서 중단된다.
   - 주로 인코딩 변환 처리, CORS 처리, XSS 방어, 요청/응답 로깅 등 스프링의 비즈니스 로직과 무관한 공통 처리에 사용된다.
@@ -743,8 +744,9 @@
     - view가 아닌 JSON 형식의 값을 응답할 때 사용하는 Annotation으로, 문자열을 리턴하면 그 값을 http response header가 아닌 response body에 들어간다.
   - @Transactional
     - 데이터베이스 트랜잭션을 설정하고 싶은 method에 Annotation을 적용하면 method 내부에서 일어나는 데이터베이스 로직이 전부 성공하게 되거나 데이터베이스 접근 중 하나라도 실패하면 다시 롤백할 수 있게 해주는 Annotation이다.
-  - @Cacheable
+  - @Cacheable (`org.springframework.cache.annotation`)
     - method 앞에 지정하면 해당 method를 최초에 호출하면 캐시에 적재하고 다음부터는 동일한 method 호출이 있을 때 캐시에서 결과를 가져와서 return 하므로 method 호출 횟수를 줄여주는 Annotation이다.
+    - 아래 `[JPA] 2차 캐시` 항목에 나오는 `jakarta.persistence.Cacheable`과 이름만 같고 전혀 다른 기술이다. 이쪽은 스프링의 캐시 추상화로 **임의의 메서드 반환값**을 캐싱하는 것이고, 그쪽은 JPA가 **엔티티**를 2차 캐시에 올리도록 지정하는 것이다.
 - Ref.
 [Caffeine Overflow](https://caffeineoverflow.tistory.com/145)
 <br><br><br>
@@ -983,7 +985,8 @@
     - deploy : 만들어진 package를 원격 저장소에 release하는 단계
 - Gradle
   - Maven을 대체할 수 있는 프로젝트 구성 관리 및 범용 빌드 툴이며, Ant Builder와 Groovy script를 기반으로 구축되어 기존 Ant의 역할과 배포 스크립의 기능을 모두 사용가능하며 스프링부트와 안드로이드에서 사용된다.
-  - 빌드 속도가 Maven에 비해 10~100배 가량 빠르며, Java, C/C++, Python 등을 지원한다.
+  - 증분 빌드와 빌드 캐시를 지원해, 변경된 부분만 다시 빌드하므로 반복 빌드에서 Maven보다 빠른 경우가 많다. (다만 "몇 배 빠르다"는 수치는 프로젝트 구성과 캐시 적용 여부에 크게 좌우되므로 일률적으로 말하기는 어렵다.) Java 외에 C/C++, Python 등 다양한 언어의 빌드도 지원한다.
+  - 빌드 스크립트는 Groovy DSL(`build.gradle`)과 Kotlin DSL(`build.gradle.kts`) 중 선택할 수 있으며, Kotlin DSL은 IDE의 자동 완성·타입 체크를 받을 수 있다는 이점이 있다.
 - Gradle의 장점
   - 가독성
     - 코딩에 의한 간결한 정의가 가능하므로 가독성이 좋다.
@@ -1245,7 +1248,7 @@
 2. 브라우저가 maps.google.com의 IP 주소를 찾기 위해 캐시에서 DNS 기록을 확인한다.
     - DNS 기록을 찾기 위해서, 브라우저는 네 개의 캐시를 확인한다.
       1. DNS 쿼리는 우선 브라우저 캐시를 확인한다. 브라우저는 내가 이전에 방문한 웹 사이트의 DNS 기록을 일정 기간 동안 저장하고 있다.
-      2. 브라우저는 OS 캐시를 확인한다. 브라우저 캐시에 원하는 DNS 레코드가 없다면, 브라우저가 내 컴퓨터 OS에 시스템 호출(ex. 윈도우에서 gethostname 호출)을 통해 DNS 기록을 가져온다.
+      2. 브라우저는 OS 캐시를 확인한다. 브라우저 캐시에 원하는 DNS 레코드가 없다면, 브라우저가 내 컴퓨터 OS에 시스템 호출(`getaddrinfo()` 등의 이름 해석 함수)을 통해 DNS 기록을 가져온다.
       3. 브라우저는 라우터 캐시를 확인한다. 만약 컴퓨터에도 원하는 DNS 레코드가 없다면, 브라우저는 라우터에서 DNS 기록을 저장한 캐시를 확인한다.
       4. ISP 캐시를 확인한다. 만약 위 모든 단계에서 DNS 기록을 찾지 못한다면, 브라우저는 ISP에서 DNS 기록을 찾는다. ISP(Internet Service Provider)는 DNS 서버를 가지고 있는데, 해당 서버에서 DNS 기록 캐시를 검색할 수 있다.  
 3. 만약 요청한 URL(maps.google.com)이 캐시에 없다면, ISP의 DNS 서버가 DNS 쿼리로 maps.google.com을 호스팅하는 서버의 IP 주소를 찾는다.
@@ -1258,9 +1261,8 @@
       2. 서버에 새 연결을 수락할 수 있는 열린 포트가 있는 경우, SYN/ACK 패킷을 사용하여 SYN 패킷의 ACK(승인)으로 응답한다.
       3. 클라이언트는 서버로부터 SYN/ACK 패킷을 수신하고 ACK 패킷을 전송하여 승인한다.
 5. 브라우저가 웹서버에 HTTP 요청을 보낸다.
-6. 서버가 요청을 처리하고 응답(response)을 보낸다.
-7. 서버가 HTTP 응답을 보낸다.
-8. 브라우저가 HTML 컨텐츠를 보여준다.
+6. 서버가 요청을 처리하고 HTTP 응답(response)을 생성해 보낸다.
+7. 브라우저가 HTML 컨텐츠를 렌더링해 보여준다. (HTML을 파싱해 DOM을 만들고, CSS를 파싱해 스타일을 계산한 뒤, 레이아웃과 페인팅을 거쳐 화면에 그린다. 이 과정에서 만나는 CSS·JS·이미지 등의 하위 자원은 추가 요청으로 다시 받아온다.)
 - Ref.
 [khy__.log](https://velog.io/@khy226/%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%EC%97%90-url%EC%9D%84-%EC%9E%85%EB%A0%A5%ED%95%98%EB%A9%B4-%EC%96%B4%EB%96%A4%EC%9D%BC%EC%9D%B4-%EB%B2%8C%EC%96%B4%EC%A7%88%EA%B9%8C)
 <br><br><br>
@@ -1278,6 +1280,10 @@
   4. 클라이언트는 이후 통신에서 사용할 대칭키(세션키)를 생성하고, 서버의 공개키로 암호화하여 전달한다.
   5. 서버는 자신의 개인키로 이를 복호화하여 대칭키를 얻는다.
   6. 이후 클라이언트와 서버는 공유된 대칭키를 이용하여 데이터를 암호화/복호화하며 통신한다.
+- 위 4~5단계는 TLS 1.2까지의 RSA 키 전송(Key Transport) 방식이다
+  - 이 방식은 서버의 개인키가 유출되면 과거에 기록해둔 통신까지 모두 복호화될 수 있다는 약점이 있다(순방향 비밀성 부재).
+  - 그래서 **TLS 1.3에서는 RSA 키 전송 방식이 제거**되고, 양측이 각자 임시 키를 교환해 같은 세션키를 "계산해내는" (EC)DHE 방식만 사용한다. 매 연결마다 임시 키를 쓰므로 서버 개인키가 유출되어도 과거 세션은 복호화되지 않는다(순방향 비밀성, Forward Secrecy).
+  - 또한 TLS 1.3은 핸드셰이크 왕복을 줄여 연결 수립이 1-RTT(재접속 시 0-RTT)로 끝난다.
 - 비대칭키(공개키/개인키)와 대칭키를 함께 사용하는 이유
   - 비대칭키 방식은 안전하지만 연산 비용이 커서 매 통신마다 사용하기에는 성능 저하가 크다.
   - 따라서 최초 키 교환(핸드셰이크) 시에만 비대칭키를 이용해 안전하게 대칭키를 주고받고, 이후 실제 데이터 통신은 상대적으로 빠른 대칭키 방식으로 암호화하는 하이브리드 방식을 사용한다.
@@ -1348,6 +1354,39 @@
     - 사용자 정보(아이디, 비밀번호, 권한 등)를 조회해오는 인터페이스로, 개발자가 직접 구현하여 DB 등에서 사용자 정보를 가져오도록 커스터마이징한다.
   - PasswordEncoder
     - 비밀번호를 암호화하고 검증하기 위한 인터페이스이다. (Ex. BCryptPasswordEncoder)
+- 폼 로그인 인증 흐름 (요청 하나가 거치는 순서)
+  - 1. 로그인 요청이 `UsernamePasswordAuthenticationFilter`에 도달하면, 아이디/비밀번호를 꺼내 아직 인증되지 않은 `Authentication` 객체(`UsernamePasswordAuthenticationToken`)를 만든다.
+  - 2. 이 객체를 `AuthenticationManager`에게 넘긴다. 기본 구현체인 `ProviderManager`는 등록된 여러 `AuthenticationProvider` 중 해당 인증 방식을 처리할 수 있는 것을 찾아 위임한다.
+  - 3. `AuthenticationProvider`(폼 로그인의 경우 `DaoAuthenticationProvider`)는 `UserDetailsService`로 사용자 정보를 조회하고, `PasswordEncoder.matches()`로 비밀번호를 검증한다.
+  - 4. 검증에 성공하면 권한 정보가 채워진 인증된 `Authentication` 객체를 반환하고, 필터가 이를 `SecurityContextHolder`에 저장한다.
+  - 5. 이후 같은 사용자의 요청은 저장된 인증 정보를 꺼내 쓰며, 인가 단계에서 권한을 확인해 접근을 허용하거나 거부한다. 거부되면 `ExceptionTranslationFilter`가 401/403 응답이나 로그인 페이지 리다이렉트로 변환한다.
+- 설정 방식의 변화 (버전별 주의)
+  - Spring Security 5.7부터 `WebSecurityConfigurerAdapter`를 상속해 `configure()`를 오버라이드하는 방식이 deprecated되었고, **Spring Security 6에서 완전히 제거**되었다.
+  - 현재는 `SecurityFilterChain`을 빈으로 등록하는 람다 기반 설정을 사용한다. 오래된 예제를 그대로 따라 쓰면 컴파일되지 않으므로 버전 확인이 필요하다.
+  - ``` java
+    @Configuration
+    @EnableWebSecurity
+    public class SecurityConfig {
+
+        @Bean
+        public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+            http
+                .authorizeHttpRequests(auth -> auth
+                    .requestMatchers("/login", "/signup").permitAll()
+                    .requestMatchers("/admin/**").hasRole("ADMIN")
+                    .anyRequest().authenticated()
+                )
+                .formLogin(form -> form.loginPage("/login"))
+                .csrf(csrf -> csrf.disable()); // REST API처럼 세션을 쓰지 않는 경우에만
+            return http.build();
+        }
+
+        @Bean
+        public PasswordEncoder passwordEncoder() {
+            return new BCryptPasswordEncoder();
+        }
+    }
+    ```
 - Ref.
 <br><br><br>
 

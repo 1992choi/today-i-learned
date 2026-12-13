@@ -63,7 +63,7 @@
     - private 생성자만을 정의하여 외부 클래스로부터 인스턴스 생성을 막는다.
     - 싱글톤을 구현하고자 하는 클래스 내부에 멤버 변수로써 private static 객체 변수를 만든다.
     - public static 메서드를 통해 외부에서 싱글톤 인스턴스에 접근할 수 있도록 접점을 제공한다.
-  - ```
+  - ``` java
     public class Singleton {
     
         private static Singleton instance;
@@ -130,7 +130,7 @@
       ```
       - `instance` 필드에 `volatile`을 붙이지 않으면, 자바 메모리 모델상 명령어 재배열(Reordering)로 인해 다른 스레드가 아직 생성자 호출이 끝나지 않은(필드 초기화가 완료되지 않은) 덜 만들어진 인스턴스를 참조하게 되는 문제가 발생할 수 있다. `volatile`은 이러한 재배열을 막아 안전한 발행(Safe Publication)을 보장한다.
       - 인스턴스가 생성된 이후에는 1차 체크에서 바로 `instance`를 반환하므로 synchronized 블록에 들어가지 않아, 매번 동기화하는 방식보다 성능이 좋다.
-    - static inner class(Holder)를 이용하는 방법 (클래스 로딩 시점의 초기화 보장을 활용하여 동기화 비용 없이 스레드 세이프하면서도 지연 초기화가 가능하다)
+    - static inner class(Holder)를 이용하는 방법 (JVM이 보장하는 클래스 초기화 시점과 그 과정의 스레드 안전성을 활용하여, 동기화 비용 없이 스레드 세이프하면서도 지연 초기화가 가능하다)
     - ``` java
       public class Singleton {
       
@@ -386,6 +386,64 @@
     - 객체 간의 중간 계층이 추가되어 코드의 복잡성이 증가한다.
   - 성능 저하
     - 생성 비용이 크지 않은 가벼운 객체에 프록시를 남용하면, 중간 계층 호출 오버헤드로 인해 오히려 성능이 저하될 수 있다.
+- 구현 예시
+  ``` java
+  // Subject: 클라이언트는 이 인터페이스만 알고 있다
+  public interface Image {
+      void display();
+  }
+
+  // RealSubject: 생성 비용이 큰 실제 객체
+  public class RealImage implements Image {
+      private final String fileName;
+
+      public RealImage(String fileName) {
+          this.fileName = fileName;
+          loadFromDisk(); // 생성 시점에 무거운 작업이 일어난다
+      }
+
+      private void loadFromDisk() {
+          System.out.println(fileName + " 로딩");
+      }
+
+      @Override
+      public void display() {
+          System.out.println(fileName + " 출력");
+      }
+  }
+
+  // Proxy: 실제 객체 생성을 필요한 시점까지 미룬다 (지연 초기화)
+  public class ImageProxy implements Image {
+      private final String fileName;
+      private RealImage realImage;
+
+      public ImageProxy(String fileName) {
+          this.fileName = fileName; // 아직 RealImage를 만들지 않는다
+      }
+
+      @Override
+      public void display() {
+          if (realImage == null) {
+              realImage = new RealImage(fileName); // 최초 호출 시에만 생성
+          }
+          realImage.display();
+      }
+  }
+
+  // 사용
+  Image image = new ImageProxy("photo.jpg"); // 이 시점에는 로딩이 일어나지 않는다
+  image.display(); // photo.jpg 로딩 → photo.jpg 출력
+  image.display(); // photo.jpg 출력        (이미 생성되어 재사용)
+  ```
+- 프록시의 종류
+  - 가상 프록시(Virtual Proxy) : 위 예시처럼 생성 비용이 큰 객체의 생성을 실제 사용 시점까지 미룬다.
+  - 보호 프록시(Protection Proxy) : 호출자의 권한을 검사해 접근을 허용하거나 거부한다.
+  - 원격 프록시(Remote Proxy) : 다른 주소 공간(다른 서버)에 있는 객체를 로컬 객체처럼 호출할 수 있게 해준다.
+  - 캐싱 프록시 : 호출 결과를 저장해두고 같은 요청에 대해 실제 객체를 호출하지 않고 반환한다.
+- 자바와 스프링에서의 실제 사례
+  - `java.lang.reflect.Proxy` : 인터페이스를 기반으로 런타임에 프록시 객체를 동적으로 만들어주는 JDK 표준 기능(JDK Dynamic Proxy)이다.
+  - JPA의 지연 로딩 : 연관 엔티티를 즉시 조회하지 않고 프록시 객체를 넣어두었다가, 실제로 그 객체를 사용하는 시점에 쿼리를 실행한다. 가상 프록시의 대표적인 예다.
+  - 스프링 AOP와 `@Transactional` : 대상 객체를 감싼 프록시가 메서드 호출 전후에 트랜잭션 시작/커밋 같은 부가 기능을 끼워 넣는다. 스프링이 JDK Dynamic Proxy와 CGLIB 중 무엇을 쓰는지, 그로 인한 제약(자기 호출 문제 등)은 `02-web.md`의 스프링 AOP 관련 항목에서 정리한다.
 - 프록시 패턴과 데코레이터 패턴
   - 둘 다 원본 객체와 동일한 인터페이스를 구현하는 래퍼(Wrapper) 객체가 원본을 감싸는 구조적으로 유사한 패턴이지만, 의도에 따라 구분된다.
   - 프록시 패턴
@@ -658,7 +716,7 @@
       }
   }
   ```
-  - 자바 표준 라이브러리의 `InputStreamReader`가 대표적인 예시로, 바이트(byte) 기반의 `InputStream`을 문자(char) 기반의 `Reader`로 변환해준다.
+  - 자바 표준 라이브러리의 `InputStreamReader`가 대표적인 예시로, 바이트(byte) 기반의 `InputStream`을 문자(char) 기반의 `Reader`로 변환해준다. (javadoc은 이를 "bridge"라고 표현하지만, 호환되지 않는 두 인터페이스를 맞춰준다는 의도상 패턴 분류로는 어댑터에 해당한다. 아래 브리지 패턴과는 다른 개념이다.)
 - Ref.
 <br><br><br>
 
@@ -804,7 +862,7 @@
   - 파사드 클래스가 여러 서브시스템에 대한 의존성을 모두 가지게 되어, 서브시스템이 많아질수록 파사드 클래스 자체가 비대해질 수 있다(신 클래스, God Class가 될 위험).
   - 서브시스템에 대한 세밀한 제어가 필요한 경우, 파사드가 제공하지 않는 기능은 여전히 서브시스템에 직접 접근해야 한다.
 - 실무에서의 예시
-  - 스프링에서 개발자가 트랜잭션 관리, 커넥션 획득/반납, 예외 변환 등 JDBC의 복잡한 절차를 직접 다루지 않고 `JdbcTemplate`의 메서드 하나만 호출하면 되는 것도 파사드 패턴이 적용된 예로 볼 수 있다.
+  - 스프링의 `JdbcTemplate`도 커넥션 획득/반납, 예외 변환 등 JDBC 서브시스템의 복잡한 절차를 감춰준다는 점에서는 파사드적인 성격을 가진다. 다만 이 클래스의 주된 패턴은 변하는 부분을 콜백으로 전달받는 템플릿/콜백 패턴이므로(위 `[GoF] 템플릿 메서드 패턴` 항목 참고), 파사드의 대표 예로 설명하기보다는 "여러 패턴이 함께 적용된 사례"로 보는 것이 정확하다.
   - 여러 개의 Repository/외부 API 호출을 조합해야 하는 로직을 Service 계층 하나로 감싸서, Controller가 Service의 단순한 메서드 하나만 호출하도록 하는 구조도 넓은 의미의 파사드라 할 수 있다.
 - 구현 예시
   ``` java
@@ -1057,7 +1115,7 @@
 
       @Override
       public Iterator<String> iterator() {
-          return names.iterator(); // 내부 구조(List)를 노출하지 않고 순회 방법만 제공
+          return names.iterator(); // 내부 자료구조 타입을 감추고 순회 방법만 공개
       }
   }
 
@@ -1122,7 +1180,7 @@
   - 클라이언트는 개별 객체인지 복합 객체인지 구분하지 않고 동일한 인터페이스로 다룰 수 있어 코드가 단순해진다.
   - 트리에 새로운 종류의 Leaf/Composite를 추가하기 쉽다(개방 폐쇄 원칙).
 - 컴포지트 패턴의 단점
-  - 모든 구성 요소가 공통 인터페이스를 따라야 하므로, Leaf에는 의미가 없는 메서드(자식 추가 등)까지 포함될 수 있어 설계가 다소 억지스러워질 수 있다.
+  - 자식 관리 메서드(`add()`/`remove()`)를 어디에 둘지에 따라 트레이드오프가 생긴다. Component에 두면 클라이언트가 Leaf와 Composite를 완전히 똑같이 다룰 수 있어 투명성은 높아지지만, Leaf에는 의미 없는 메서드가 생겨 타입 안전성이 떨어진다. 반대로 Composite에만 두면(위 예제 방식) 타입 안전성은 높아지지만, 클라이언트가 자식을 추가할 때는 Composite 타입인지 확인해야 해서 투명성이 떨어진다.
 - Ref.
 <br><br><br>
 
