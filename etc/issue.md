@@ -32,19 +32,19 @@
 
 ### org.springframework.web.HttpMediaTypeNotAcceptableException: Could not find acceptable representation
 >   \- 원인 : 스프링부트에서 'return ResponseEntity.ok().body(ResponseObject);' 의 형태로 작성된 부분 중 'ResponseObject' 객체에 @Getter가 없어서 발생한 이슈   
->   \- 수정사항 : ResponseObject클래스에 @Getter 어노테이션 추가   
+>   \- 수정사항 : ResponseObject 클래스에 @Getter 어노테이션 추가   
 
 ### POST 방식 데이터 소실 이슈   
 >   \- 현상 : 다수의 데이터를 POST 방식으로 전달하여 처리하는 과정에서 일부 데이터가 처리되지 않는 현상 발생   
 >   \- 오류메시지 : More than the maximum number of request parameters (GET plus POST) for a single request ([10,000]) were detected. Any parameters beyond this limit have been ignored.   
->   \- 원인 : 파라미터 갯수 또는 사이즈를 초과한 경우 발생   
+>   \- 원인 : 파라미터 개수 또는 사이즈를 초과한 경우 발생   
 >   \- 해결방안 : 톰캣 설정 중 maxPostSize와 maxParameterCount를 변경한다.(톰캣 버전에 따라 설정 값이 상이할 수 있다.)   
 >    ```java
 >    <Connector ...생략... maxPostSize="-1" maxParameterCount="-1" />
 >    ```
 
 ### \<button> 태그의 Default type   
->   \- 현상 : 버튼을 클릭하였을 때, 자바스크립트의 유효성검사를 만족하지 않아도 submit되는 현상 발생      
+>   \- 현상 : 버튼을 클릭하였을 때, 자바스크립트의 유효성 검사를 만족하지 않아도 submit되는 현상 발생      
 >   \- 원인코드   
 >   ```java
 >   <button id="saveBtn">저장</button>   
@@ -57,7 +57,7 @@
 >   });   
 >   </script>     
 >   ```
->   \- 해결방안 : \<button> 태그의 type속성에 button을 추가한다.(type이 지정안되면 submit이 Default)   
+>   \- 해결방안 : \<button> 태그의 type 속성에 button을 추가한다.(type이 지정되지 않으면 submit이 Default)   
 
 ### MariaDB 실행 시 오류 \#1
 >   \- 현상 : systemctl start mariadb 명령어 입력 시 아래의 오류메시지 발생   
@@ -72,7 +72,7 @@
 ### MariaDB 인코딩 이슈
 >   \- 오류메시지 : Cause: java.sql.SQLSyntaxErrorException: (conn=4981) Incorrect string value   
 >   \- 원인 : Insert하려는 데이터에 한글이 포함되어 있어서 발생.   
->   \- 해결방안 : ALTER TABLE 테이블명 convert to charset UTF8;(테이블의 언어셋을 변경)   
+>   \- 해결방안 : ALTER TABLE 테이블명 convert to charset UTF8;(테이블의 문자셋을 변경)   
 
 ### MariaDB 대소문자 구분 이슈
 >   \- 현상 : 테이블 조회 시, 다음의 오류메시지 발생 -> Table '테이블명' doesn't exist   
@@ -89,14 +89,14 @@
 
 ### @JsonIgnore 이슈
 > - **이슈사항**   
->   \- 사용자 조회 API(RESTful API)에서 응답 값 중 '비밀번호' 필드를 제거하기 위하여 도메인 중 '패스워드'에 해당하는 변수에 @JsonIgnore를 사용하였는데 이로인하여 사용자를 등록하는 API에서도 패스워드가 제외되어 이슈가 발생하였다.   
+>   \- 사용자 조회 API(RESTful API)에서 응답 값 중 '비밀번호' 필드를 제거하기 위하여 도메인 중 '패스워드'에 해당하는 변수에 @JsonIgnore를 사용하였는데 이로 인하여 사용자를 등록하는 API에서도 패스워드가 제외되어 이슈가 발생하였다.   
 > - **해결방안**   
 >   \- 1. 조회용 도메인과 등록용 도메인을 분리한다.   
->   \- 2. @JsonIgnore 어노테이션 대신에 @JsonProperty 어노테이션 사용한다.   
+>   \- 2. @JsonIgnore 어노테이션 대신에 @JsonProperty 어노테이션을 사용한다.   
 
 ### java.net.BindException : Address already in use : bind 
 >   \- 이슈내용 : 스프링부트 시작 시, 'java.net.BindException : Address already in use : bind' 발생   
->   \- 이슈원인 : 포트 번호가 이미 다른 프로세스에서 사용중일 때 발생한다.   
+>   \- 이슈원인 : 포트 번호가 이미 다른 프로세스에서 사용 중일 때 발생한다.   
 > - **해결방안(Windows 기준)**   
 >   \- 1. cmd 실행   
 >   \- 2. netstat -ano 입력   
@@ -105,7 +105,7 @@
 
 ### 엔터키 입력 시 submit 이슈
 >   \- 이슈내용 : \<input type="text"> 태그에 값을 입력 후, 엔터키를 입력하면 전송되는 이슈.   
->   \- 이슈상세 : 엔터키 이벤트를 정의한적이 없으나, 엔터키를 입력하면 폼이 get으로 전송되어 한글 깨짐 발생.   
+>   \- 이슈상세 : 엔터키 이벤트를 정의한 적이 없으나, 엔터키를 입력하면 폼이 get으로 전송되어 한글 깨짐 발생.   
 >   \- 이슈원인 : \<form> 태그 안에 \<input type="text"> 태그가 1개인 경우, 엔터키를 누르면 자동으로 submit이 된다.   
 > - **해결방안**   
 >   \- 1) \<form> 태그에 onsubmit 속성 추가 : onsubmit="return false;"   
@@ -115,10 +115,10 @@
 
 ### URI에 %5c 입력
 > - **이슈사항**   
->   \- URL에 %5c가 입력될 경우(Ex. http://localhost:8080/%5c.jsp), 유효하지 않는 URL로 판단되어 WEB 또는 WAS의 Default 400 페이지가 호출된다.    
+>   \- URL에 %5c가 입력될 경우(Ex. http://localhost:8080/%5c.jsp), 유효하지 않은 URL로 판단되어 WEB 또는 WAS의 Default 400 페이지가 호출된다.    
 > - **원인**   
 >   \- %5c는 역슬래시 문자로 해당 문자가 URI에 있을 경우, 설정된 오류페이지가 아닌 Default 400 페이지를 보여준다.   
->   \- 응답코드가 400임에도 해당 오류코드에 해당하는 오류 페이지가 보여지지 않으며, REST API에서는 ExceptHandler와 필터 등에서도 잡히지 않는다.
+>   \- 응답코드가 400임에도 해당 오류코드에 해당하는 오류 페이지가 보여지지 않으며, REST API에서는 ExceptionHandler와 필터 등에서도 잡히지 않는다.
 > - **해결방안**   
 >  ```
 >  ### catalina.properties 파일 수정

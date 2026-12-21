@@ -24,7 +24,7 @@
     - Host OS 위에 다수의 Guest OS를 가상화하여 사용하는 방식이다.
     - 대표적으로 VMware, VirtualBox가 존재한다.
   - 컨테이너
-    - 추가적인 Guest OS를 설치하여 가상화하는 방식은 성능면에서 이슈가 있고, 이를 개선하기 위해 프로세스를 격리된 환경에서 실행하는 기술, 즉 컨테이너 가상화 기술이 등장했다.
+    - 추가적인 Guest OS를 설치하여 가상화하는 방식은 성능 면에서 이슈가 있고, 이를 개선하기 위해 프로세스를 격리된 환경에서 실행하는 기술, 즉 컨테이너 가상화 기술이 등장했다.
     - 운영체제 수준의 가상화 기술로 리눅스 커널을 공유함과 동시에 프로세스를 격리된 환경에서 실행한다.
     - 때문에 하이퍼바이저 가상화 방식보다 더욱 가볍고 빠르게 동작한다.
 
@@ -40,11 +40,11 @@
 
 ### Docker Image
 - Docker Image란?
-  - 도커를 통해서 실행하고자 하는 운영체제 / 미들웨어 / 어플리케이션 등을 제공하기 위한 하나의 템플릿으로 볼 수 있다.
+  - 도커를 통해서 실행하고자 하는 운영체제 / 미들웨어 / 애플리케이션 등을 제공하기 위한 하나의 템플릿으로 볼 수 있다.
   - 이미지 안에는 소스 코드와 라이브러리 등 구동을 위해 필요한 것들을 포함하고 있는 파일로 볼 수 있다.
   - 이미지는 컨테이너 실행에 필요한 파일과 설정 값 등을 포함하고 있지만, 그 자체로는 상태값을 가지고 있지는 않다.
   - 이미지를 토대로 실제로 실행되는 상태를 컨테이너라고 한다.
-  - 이미지는 내부적으로 계층형 구조로 되어있으며, 이를 레이어 방식이라고 한다.
+  - 이미지는 내부적으로 계층형 구조로 되어 있으며, 이를 레이어 방식이라고 한다.
     - Ref. https://github.com/1992choi/docker?tab=readme-ov-file#%EC%9D%B4%EB%AF%B8%EC%A7%80-%EB%A0%88%EC%9D%B4%EC%96%B4
 - Docker Image 생성 방법
   - Dockerfile을 작성한다.
@@ -53,7 +53,7 @@
       - Ex) docker image build --tag [first-image:0.1] -f Dockerfile .
       - build는 이미지에서만 사용되는 명령어기 때문에 image를 생략할 수 있다.
       - --tag 대신 -t로 사용 가능하다.
-      - 태그 번호인 :0.1을 생략하면 최신버전을 뜻하는 latest가 된다.
+      - 태그 번호인 :0.1을 생략하면 최신 버전을 뜻하는 latest가 된다.
       - 마지막 온점(.)은 현재 디렉토리를 의미하는 경로이다.
 - Docker Image의 생성과 사용 Flow
   - ![image](https://github.com/user-attachments/assets/54304245-b3ba-42aa-9316-4b7da0ecb700)
@@ -63,27 +63,27 @@
 ### Dockerfile
 - Dockerfile이란?
   - Dockerfile은 docker에서 이미지를 생성하기 위한 용도로 작성하는 스크립트 파일이다.
-  - 만들 이미지에 대한 정보를 기술해 둔 템플릿(template) 이라고 보면 된다.
-  - 자체 DSL(Domain-Specific Language) 언어를 사용하여 이미지 생성과정을 기술한다.
-  - 파일로 만들어지기 때문에 버전관리가 가능하며, 누구나 수정할 수 있기 때문에 공유하거나 유지보수 하는데도 유리하다.
+  - 만들 이미지에 대한 정보를 기술해 둔 템플릿(template)이라고 보면 된다.
+  - 자체 DSL(Domain-Specific Language) 언어를 사용하여 이미지 생성 과정을 기술한다.
+  - 파일로 만들어지기 때문에 버전 관리가 가능하며, 누구나 수정할 수 있기 때문에 공유하거나 유지보수하는 데도 유리하다.
 - Dockerfile 작성 명령어
   - FROM
     - Base Image를 지정한다.
   - RUN
     - 특정 Layer를 생성한다.
-    - 이 말인 즉슨, 실제 컨테이너 안에서 실행 할 명령어를 기입한다는 것이다.
+    - 이 말인 즉슨, 실제 컨테이너 안에서 실행할 명령어를 기입한다는 것이다.
   - COPY
     - 이미지 파일 생성 시, 호스트 파일을 복사한다.
   - ADD
     - 이미지 파일 생성 시, 호스트 파일을 복사한다.
     - COPY와의 차이점은 ADD는 압축파일을 복사할 수도 있고, 특정 url에서 파일을 가져온 후 복사할 수도 있는 명령어이다.
   - WORKDIR
-    - 이미지 파일 생성 시, 명령어가 실행 될 작업 디렉토리를 지정한다.
+    - 이미지 파일 생성 시, 명령어가 실행될 작업 디렉토리를 지정한다.
   - ENTRYPOINT
-    - 컨테이너가 실행 될 때, 가장 먼저 실행될 프로그램을 지정한다.
+    - 컨테이너가 실행될 때, 가장 먼저 실행될 프로그램을 지정한다.
     - 컨테이너 실행 시, 명령어 overwrite 불가능(단, docker run --entrypoint 옵션으로는 재정의 가능)
   - CMD
-    - 컨테이너가 실행 될 때, 가장 먼저 실행될 프로그램을 지정한다.
+    - 컨테이너가 실행될 때, 가장 먼저 실행될 프로그램을 지정한다.
     - 컨테이너 실행 시, 명령어 overwrite 가능
   - ENV
     - 컨테이너 내의 환경변수를 설정한다.
@@ -97,7 +97,7 @@
 - Docker Registry란?
   - Docker를 통해 생성하는 Image들을 저장해주는 저장소이다.
   - 모두에게 공개된 Public Registry와 일부만 접근을 허용하는 Private Registry가 존재한다.
-  - CI/CD를 위한 자동화 Pipeline을 구축하는데 사용하기도 한다.
+  - CI/CD를 위한 자동화 Pipeline을 구축하는 데 사용하기도 한다.
 - Local Registry 구축
   - Local Registry 실행
     - docker run -d -p 5001:5000 --restart always --name registry registry:2
@@ -106,7 +106,7 @@
   - Tag
     - 기존 이미지에 태그를 수정하여 새로운 이미지명을 만들 목적
     - Ex) docker tag ubuntu:16.04 localhost:5001/ubuntu:16.04
-    - localhost:5001를 생략하면, Docker Hub에서 가져오겠다는 의미이다.
+    - localhost:5001을 생략하면, Docker Hub에서 가져오겠다는 의미이다.
     - ![image](https://github.com/user-attachments/assets/6a6a7d76-5303-4090-8ac0-6ed9f54495a7)
   - 이미지 업로드
     - docker push localhost:5001/ubuntu:16.04
@@ -115,7 +115,7 @@
     - docker pull localhost:5001/ubuntu:16.04
 - Cloud Registry 사용
   - Repository 생성
-    - https://hub.docker.com로 접속하여 Repository를 생성한다.
+    - https://hub.docker.com으로 접속하여 Repository를 생성한다.
   - TAG
     - docker tag ubuntu:16.04 [계정명]/ubuntu:16.04
   - 이미지 업로드
@@ -129,22 +129,22 @@
 ### Docker Container
 - Docker Container란?
   - 도커 이미지를 실행한 상태
-  - 인스턴스화 되어있는 상태
+  - 인스턴스화되어 있는 상태
 - Lifecycle
   - 컨테이너의 실행과 중지에 따른 상태 변화를 의미한다.
   - ![image](https://github.com/user-attachments/assets/130ec0b3-693b-45f7-b134-bb8c98aa8708)
     - create
       - 컨테이너를 생성하는 명령어.
-      - 아직 실행상태는 아니다.
+      - 아직 실행 상태는 아니다.
     - start
-      - 생성된 컨테이너를 실행상태로 만든다.
+      - 생성된 컨테이너를 실행 상태로 만든다.
     - run
-      - 컨테이너 생성과 동시에 실행 시킨다.
+      - 컨테이너 생성과 동시에 실행시킨다.
       - create와 start의 결합된 명령어
     - pause
-      - 사용 중인 컨테이너를 일시중지한다.
+      - 사용 중인 컨테이너를 일시 중지한다.
     - unpause
-      - 일시중지 시킨 컨테이너를 다시 실행한다.
+      - 일시 중지시킨 컨테이너를 다시 실행한다.
     - stop
       - 컨테이너를 중지한다.
     - start(Stopped 상태에서)
@@ -199,7 +199,7 @@
   - docker images와 동일
 - docker image rm [OPTION] IMAGE [IMAGE ...]
   - 이미지 삭제
-  - 작동 중인 컨테이너가 있다면, 중지하고 삭제해야한다.
+  - 작동 중인 컨테이너가 있다면, 중지하고 삭제해야 한다.
 - docker image pull [OPTION] NAME[:TAG|@DIGEST]
   - 이미지를 가져온다.
   - image를 생략하고 docker pull로 사용할 수도 있다.
@@ -211,7 +211,7 @@
 ### Port Mapping
 - Port Mapping이란?
   - 도커 컨테이너에서 사용하고자 하는 Port를 자유롭게 설정하는 기능이다.
-  - 호스트 시스템에서 도커 컨테이너 Port를 사용하기 위해서는 Post Mapping이 필요하다.
+  - 호스트 시스템에서 도커 컨테이너 Port를 사용하기 위해서는 Port Mapping이 필요하다.
 - 명령어
   - docker run -p host_port:container_port [IMAGE_NAME]
   - Ex) docker run -p 80:8080
@@ -224,7 +224,7 @@
   - Docker 컨테이너 간의 통신을 관리하고 격리하기 위한 기능을 제공하는 것이다.
 - 특징
   - Container Isolation
-    - 컨테이너는 격리 된 환경에서 동작하므로 서로 다른 컨테이너끼리는 통신이 불가능하다.
+    - 컨테이너는 격리된 환경에서 동작하므로 서로 다른 컨테이너끼리는 통신이 불가능하다.
   - 도커 네트워크는 이러한 특징을 보완하기 위하여 다른 컨테이너 간의 통신을 쉽게 설정하고 관리할 수 있도록 도와준다.
 - 종류
   - Bridge Network
@@ -236,12 +236,12 @@
   - None Network
     - 네트워크를 사용하지 않는 형태이다.
   - Overlay Network
-    - 여러 Host에 분산되어있는 컨테이너를 연결할 때 사용하는 형태이다.
+    - 여러 Host에 분산되어 있는 컨테이너를 연결할 때 사용하는 형태이다.
 - 명령어
   - docker network ls
     - 네트워크 목록을 조회한다.
   - docker network inspect [NETWORK_NAME]
-    - 네트워크 상세정보를 조회한다.
+    - 네트워크 상세 정보를 조회한다.
   - docker network create [NETWORK_NAME]
     - 네트워크를 생성한다.
   - docker network rm [NETWORK_NAME]
@@ -271,7 +271,7 @@
     -e "spring.datasource.url=jdbc:mariadb://my-mariadb:3306/mydb" \
     --name catalog-service edowon0623/catalog-service:mariadb-demo
     ```
-  - 위의 명령어에서 MariaDB Host를 할당받은 IP대신 my-mariadb로 적는 이유는
+  - 위의 명령어에서 MariaDB Host를 할당받은 IP 대신 my-mariadb로 적는 이유는
     - IP를 적으면 네트워크 할당 순서에 따라 MariaDB의 IP가 변경될 수 있기 때문에 컨테이너명을 기재한다.
     - 도커에서는 컨테이너명이 호스트명으로도 쓰이기 때문이다.
 - 조회
@@ -282,48 +282,48 @@
 ### Docker Volume Storage
 - Docker Volume이란?
   - Docker는 개별적인 가상환경이기 때문에 컨테이너가 삭제되면, 작업했던 모든 데이터도 삭제된다.
-  - 컨테이너 내부의 데이터를 외부로 연결 시켜주는 기능이 도커 볼륨이다.
+  - 컨테이너 내부의 데이터를 외부로 연결시켜 주는 기능이 도커 볼륨이다.
 - Docker Volume 경로
   - docker volume inspect 명령어를 통해 Mountpoint의 값으로 볼륨의 경로를 알아낼 수 있다.
     - 하지만 Host PC에서 해당 경로를 찾아갈 수는 없다.
-    - 리눅스에서는 해당 경로에 접근 가능하지만, 이외의 OS에서는 도커를 직접 설치한 것이 아니라 도커 데스크탑을 통해 설치하여 해당 경로로 이동할 수 없는 것이다.
-    - 만약 Host PC에서 접근 가능한 경로로 마운트하고 싶을 때는 v 옵션에 접근가능한 경로를 명시하면 된다.
+    - 리눅스에서는 해당 경로에 접근 가능하지만, 이외의 OS에서는 도커를 직접 설치한 것이 아니라 도커 데스크톱을 통해 설치하여 해당 경로로 이동할 수 없는 것이다.
+    - 만약 Host PC에서 접근 가능한 경로로 마운트하고 싶을 때는 v 옵션에 접근 가능한 경로를 명시하면 된다.
       - Ex) docker run -v /User/choi/docker_data:/app/test ubuntu:16.04 bash
-        - 현재 경로에 docker_data 디렉토리를 만들고 이를 컨테이너의 /app/test 디렉토리와 마운트 시킨다는 의미. 
+        - 현재 경로에 docker_data 디렉토리를 만들고 이를 컨테이너의 /app/test 디렉토리와 마운트시킨다는 의미. 
 - 명령어
   - 생성
     - docker volume create [볼륨명]
-  - 목록조회
+  - 목록 조회
     - docker volume ls
-  - 상세조회
+  - 상세 조회
     - docker volume inspect [볼륨명]
   - 삭제
     - docker volume rm [볼륨명]
   - 컨테이너 생성 시 볼륨 연결
     - docker run -v [볼륨명]:[컨테이너 내부 디렉토리 경로] --name [컨테이너명] [이미지 이름]
-- 실습내용
+- 실습 내용
   - OS 실습
     - OS 실행 시 볼륨 옵션을 통해 파일 등의 데이터를 유지할 수 있다.
-      - 볼륨 옵션을 사용한다면, 컨테이너를 지운 후 새로운 컨테이너를 생성하더라도 기존 데이터가 남아있게 운영할 수 있다.
+      - 볼륨 옵션을 사용한다면, 컨테이너를 지운 후 새로운 컨테이너를 생성하더라도 기존 데이터가 남아 있게 운영할 수 있다.
       - Host PC에서 데이터를 생성하면, 컨테이너 경로에도 파일이 만들어진다.
       - 반대로 컨테이너에서 파일을 생성하면 Host PC(=볼륨 경로)에도 파일이 만들어진다.
   - DB 실습
     - DB 실행 시 볼륨 옵션을 통해 테이블 및 데이터를 유지할 수 있다.
-      - 볼륨 옵션을 사용한다면, 컨테이너를 지운 후 새로운 컨테이너를 생성하더라도 기존 데이터가 남아있게 운영할 수 있다.
+      - 볼륨 옵션을 사용한다면, 컨테이너를 지운 후 새로운 컨테이너를 생성하더라도 기존 데이터가 남아 있게 운영할 수 있다.
 
 <br>
 
 ### Docker Compose
 - Docker Compose란?
   - 컨테이너 애플리케이션을 정의하고 실행하는 도구.
-  - 여러 개의 컨테이너를 동시에 실행하고 할 때, 각 컨테이너별로 별도의 명령어를 통해 실행해야 한다.
-    - 10개의 컨테이너를 실행한다고 가정하면, 10개의 명령어가 필요하며, 네트워크, 볼륨 등 까지 설정해야 한다면 그 이상이 될 수도 있다.
+  - 여러 개의 컨테이너를 동시에 실행하려고 할 때, 각 컨테이너별로 별도의 명령어를 통해 실행해야 한다.
+    - 10개의 컨테이너를 실행한다고 가정하면, 10개의 명령어가 필요하며, 네트워크, 볼륨 등까지 설정해야 한다면 그 이상이 될 수도 있다.
     - 도커 컴포즈는 이러한 명령어를 하나로 묶어 관리할 수 있는 기술을 의미한다.
-  - Docker 생성, 설정 관련 된 작업을 작성해 놓은 Script 파일(=Docker Compose 파일)을 사용한다.
+  - Docker 생성, 설정 관련된 작업을 작성해 놓은 Script 파일(=Docker Compose 파일)을 사용한다.
 - Docker Compose 파일 작성 및 실행
   - 작성
     - 기본적인 파일명은 docker-compose.yml이지만, 다른 이름으로 작성할 수도 있다.
-    - 기본 파일명으로 작성하면 실행 명령어에서 파일명을 기재하지 않아도 되지만, 기본 파일명이 아니라면 파일명을 명시해줘야한다.
+    - 기본 파일명으로 작성하면 실행 명령어에서 파일명을 기재하지 않아도 되지만, 기본 파일명이 아니라면 파일명을 명시해줘야 한다.
     - 파일 예시
       - ![image](https://github.com/user-attachments/assets/a0fee2f0-6197-41e7-9348-d364b7af2d4f)
     - 명령어
@@ -340,7 +340,7 @@
       - depends_on
         - 서비스의 의존 관계를 정의한다.
         - 컴포즈를 통해서 컨테이너가 기동될 때, 순차적으로 기동되는 것이 아니라 병렬로 기동된다.
-          - 만약 B 컨테이너는 A 컨테이너 이후에 기동되야한다면, 이때 사용할 수 있는 명령어이다.
+          - 만약 B 컨테이너는 A 컨테이너 이후에 기동되어야 한다면, 이때 사용할 수 있는 명령어이다.
           - 하지만 해당 명령어는 절대적으로 순서를 보장해주지는 않는다.
       - environment 또는 env_file
         - 컨테이너 환경변수 지정
@@ -353,7 +353,7 @@
     - docker-compose up
       - 파일명이 docker-compose.yml인 경우
     - docker-compose -f docker-compose-dev.yml up
-      - 파일명이 docker-compose-dev.yml인 경우에는 기본 파일명이 아니므로 명시해줘야한다.
+      - 파일명이 docker-compose-dev.yml인 경우에는 기본 파일명이 아니므로 명시해줘야 한다.
   - 목록 조회
     - docker-compose.yml 파일이 있는 동일 경로에서만 가능하다.
     - docker compose 내에서 관리하는 컨테이너의 상태만 조회 가능하다.
@@ -381,23 +381,23 @@
 <br>
 
 ### Docker Compose를 활용한 IT 서비스 구축
-- 강의내용
+- 강의 내용
   - Docker Compose를 활용하여 DB, BE, FE를 구축한다.
   - section5 > Docker Compose를 활용한 IT 서비스 구축 ②
-- 실습파일 경로
+- 실습 파일 경로
   - /docker-devops/section5/docker-compose.yml
-- 실습내용
+- 실습 내용
   - 실행
     - docker-compose.yml 파일이 있는 경로에서 실행한다.
     - docker-compose -f docker-compose.yml up -d my-db
-      - 백엔드 컨테이너 실행 전에 DB가 실행되야하므로 위의 명령어를 통해 DB부터 실행한다.
-      - 백엔드 실행옵션에 depends_on이 명시되어 있기는 하지만, 절대적인 것이 아니므로 위와 같이 DB를 먼저 실행하는 것도 가능하다.
+      - 백엔드 컨테이너 실행 전에 DB가 실행되어야 하므로 위의 명령어를 통해 DB부터 실행한다.
+      - 백엔드 실행 옵션에 depends_on이 명시되어 있기는 하지만, 절대적인 것이 아니므로 위와 같이 DB를 먼저 실행하는 것도 가능하다.
     - docker-compose -f docker-compose.yml up -d
-      - DB실행 이후 다시 명령어를 수행해서 전체를 다 실행시킨다.
-      - 이 때, 이전에 DB는 실행된 상태이므로 중복되서 실행되지 않고, 백엔드 컨테이너와 프론트엔드 컨테이너만 실행된다.
+      - DB 실행 이후 다시 명령어를 수행해서 전체를 다 실행시킨다.
+      - 이때 이전에 DB는 실행된 상태이므로 중복돼서 실행되지 않고, 백엔드 컨테이너와 프론트엔드 컨테이너만 실행된다.
   - 중지 및 삭제
     - docker-compose -f  docker-compose.yml stop my-backend
-      - 만약 백엔드를 중지해야한다면, 위와 같은 명령어로 특정 컨테이너만 중지할 수 있다.
+      - 만약 백엔드를 중지해야 한다면, 위와 같은 명령어로 특정 컨테이너만 중지할 수 있다.
     - docker-compose -f  docker-compose.yml rm my-backend
       - 특정 컨테이너만 삭제할 수 있다.
   - 로그
@@ -410,7 +410,7 @@
 
 ### 컨테이너 오케스트레이션 도구
 - 컨테이너 오케스트레이션 도구란?
-  - 컨테이너의 배포, 관리, 확장, 네트워킹을 자동화 해주는 도구
+  - 컨테이너의 배포, 관리, 확장, 네트워킹을 자동화해 주는 도구
   - 수백, 수천 개의 컨테이너와 호스트를 배포하고 스케줄링하기 위해 사용되는 도구
 - 컨테이너 오케스트레이션 활용 예시
   - 프로비저닝 및 배포
@@ -429,10 +429,10 @@
   - 여러 컨테이너를 관리한다는 측면에서는 docker compose와 유사하나, compose는 주로 단일 호스트에서 이용하는 반면에 Swarm은 멀티 호스트에서 사용된다.
 - 멀티 노드의 Swarm Cluster 구성
   - Swarm Cluster의 초기화를 담당하는 노드를 Manager 노드라고 한다.
-  - Manager 노드에 등록되어 컨테이너를 배포하는 등의 실제 일을하는 노드를 Worker 노드라고 한다.
-  - 구성예시
+  - Manager 노드에 등록되어 컨테이너를 배포하는 등의 실제 일을 하는 노드를 Worker 노드라고 한다.
+  - 구성 예시
     -  총 3대의 PC인 A, B, C가 있다고 가정할 때, A PC에서 docker swarm init 명령어를 입력하면 Swarm 모드가 활성화되며 A PC가 Manager 노드가 된다.
-    -  이 때 토큰이 발행되는데, 이 토큰을 사용하여 Worker 노드들을 Manager 노드에 등록할 수 있다.
+    -  이때 토큰이 발행되는데, 이 토큰을 사용하여 Worker 노드들을 Manager 노드에 등록할 수 있다.
     -  토큰을 사용하여 B, C를 등록하면 B와 C는 Worker 노드가 된다.
 - Docker Swarm을 이용한 시스템 구축
   - 구축 방법
@@ -449,11 +449,11 @@
       - Worker 컨테이너를 Manager 컨테이너에 등록한다.
   - Swarm에서 사용되는 주요 포트
     - 2377
-      - cluster managerment 통신에 사용되는 포트번호
+      - cluster management 통신에 사용되는 포트 번호
     - 7946
-      - node간의 통신에 사용되는 포트번호
+      - node 간의 통신에 사용되는 포트 번호
     - 4789
-      - overlay network 트래픽에 사용되는 포트번호
+      - overlay network 트래픽에 사용되는 포트 번호
   - 실습
     - Manager 노드 생성
       - ```
@@ -519,12 +519,12 @@
   - Manager 노드에서 수행하면, Worker 노드로 명령어가 전달되어 실행되게 된다.
 - 실습
   - docker service create --replicas 1 --publish 80:80 --name my-nginx nginx:latest
-    - 서비스를 배포한다. (현재는 nginx로 예시로 실습)
-    - replicas : 컨테이너 실행 갯수를 지정하는 옵션
+    - 서비스를 배포한다. (현재는 nginx를 예시로 실습)
+    - replicas : 컨테이너 실행 개수를 지정하는 옵션
       - Manager 노드도 Worker 노드처럼 동작하므로, 현재 3개의 노드를 생성한 것과 마찬가지이다.
-      - 이 때 갯수가 1개이므로 Manager 노드와 Worker 노드 2개 중에 랜덤으로 1개에서 nginx가 생성된다.
+      - 이때 개수가 1개이므로 Manager 노드와 Worker 노드 2개 중에 랜덤으로 1개에서 nginx가 생성된다.
       - 옵션을 통해 노드를 지정할 수도 있다.
-      - scale 명령어로 갯수를 늘릴 수도 있다.
+      - scale 명령어로 개수를 늘릴 수도 있다.
         - docker service scale my-nginx=3
   - docker service ls
     - 서비스 목록을 조회한다.
@@ -538,20 +538,20 @@
 ### Docker Swarm Stack
 - Docker Swarm Stack
   - 하나 이상의 서비스를 그룹으로 묶은 단위이다.
-  - Docker Swarm Service는 애플리케이션 이미지를 하나 밖에 다루지 못하는 반면에 Stack은 여러 서비스를 한꺼번에 다룰 수 있다.
-  - Docker Swarm Stack을 사용하여 배포 된 Service 그룹은 overlay 네트워크에 속한다.
+  - Docker Swarm Service는 애플리케이션 이미지를 하나밖에 다루지 못하는 반면에 Stack은 여러 서비스를 한꺼번에 다룰 수 있다.
+  - Docker Swarm Stack을 사용하여 배포된 Service 그룹은 overlay 네트워크에 속한다.
 - Stack 활용
   - Stack 배포
     - Manager에서 실행한다.
     - docker stack deploy -c /stack/stack_sample.yml my-stack
   - 배포 확인
     - docker stack services my-stack
-  - Stack에 배포 된 컨테이너 확인
+  - Stack에 배포된 컨테이너 확인
     - docker stack ps my-stack
   - Stack 삭제
     - docker stack rm my-stack
 - 실습
-  - 실습파일
+  - 실습 파일
     - section6/docker-compose.yml
       - manager / worker 노드를 조금 더 쉽게 생성하기 위함.
       - 이전 실습에서는 노드 생성을 위해 비슷한 docker run 명령어를 3번 반복하였는데, 이를 줄이고자 docker-compose 활용. 
@@ -562,7 +562,7 @@
       - network 및 프록시 설정을 담고 있다.
       - replica의 정보(= 컨테이너의 scale 관련 옵션)를 담고 있다.
       - deploy.placement.constraints: [node.role == worker]의 의미는 manager가 아닌 worker 노드에만 배포하겠다는 의미.
-  - 실습진행
+  - 실습 진행
     - docker-compose up -d
       - docker-compose.yml 경로에서 실행
       - manager 노드와 worker 노드를 생성한다.
@@ -579,7 +579,7 @@
     - 서비스 확인
       - localhost:8000 실행
         - manager 노드의 nginx 80포트와 8000포트를 매핑시켜 놓았다.
-        - 웹의 요청을 받은 manager는 HAProxys를 사용하여 worker 1번 또는 2번의 nginx을 호출한다.
+        - 웹의 요청을 받은 manager는 HAProxy를 사용하여 worker 1번 또는 2번의 nginx를 호출한다.
 
 <br>
 
@@ -598,8 +598,8 @@
       - update-parallelism 2 : 2대씩 처리
   - 업데이트
     - docker service update --image nginx:1.24 myweb
-      - nginx 버전을 1.24로 업데이트 한다.
-      - 위에서 설정한 옵션으로 인하여 2대씩 처리되며, 10초 간격으로 업데이트 된다.
+      - nginx 버전을 1.24로 업데이트한다.
+      - 위에서 설정한 옵션으로 인하여 2대씩 처리되며, 10초 간격으로 업데이트된다.
         - docker service ps myweb 명령어로 중지, 실행 시간으로 확인 가능하다.
 - Rollback 실습
   - 서비스 생성
@@ -644,11 +644,11 @@
     - Docker Daemon Security
       - 컨테이너 실행을 위한 도커 엔진에 대한 보안
     - Container Image Security
-      - 컨테이너 이미지가 안전하게 생성 되었는지 검증
+      - 컨테이너 이미지가 안전하게 생성되었는지 검증
     - Container Isolation
       - 컨테이너의 실행이 다른 컨테이너나 호스트에 영향을 주지 않는 독립적인 실행 환경 구성
     - Runtime Security
-      - 컨테이너 실행동안 지속적인 모니터링과 관리
+      - 컨테이너 실행 동안 지속적인 모니터링과 관리
 - Docker Daemon Security
   - Docker daemon은 Root 권한을 가지고 실행되기 때문에 주의 깊은 보안 관리가 필요하다.
   - 루트의 접근 권한을 제한한다.
@@ -670,7 +670,7 @@
       - docker scout recommendations 1992choi/docker:latest
 - Container Isolation
   - 컨테이너와 호스트는 기본적으로 격리된 상태이다.
-  - 무단 액세스 방지 및 위험을 최소화 하기 위해 격리를 강화하면 좋다.
+  - 무단 액세스 방지 및 위험을 최소화하기 위해 격리를 강화하면 좋다.
     - 프로세스, 네트워킹, 파일 시스템을 격리한다.
     - 리소스를 보호하기 위해 CPU, Memory, I/O 리소스를 제한한다.
   - 컨테이너 간의 트래픽을 제한하기 위해 네트워크 세분화 및 방화벽 규칙을 도입하면 좋다.
@@ -681,16 +681,16 @@
         - docker run --network=isolated_network [이미지명]
 - Runtime Security
   - 실행 중인 컨테이너의 보안을 강화하고, 지속적인 모니터링 진행한다.
-  - Security Prifiles를 적용한다.
+  - Security Profiles를 적용한다.
     - AppArmor, SELinux, seccomp profiles 사용 등
   - 컨테이너를 최소 권한으로 실행한다.
-    - root 사용자는 운영체제 전반적인 권한을 가지기 때문에 보안상 고려해야할 점이 많다.
+    - root 사용자는 운영체제 전반적인 권한을 가지기 때문에 보안상 고려해야 할 점이 많다.
     - Linux의 Capabilities를 제어하여, root 사용자의 권한을 세분화할 수 있다.
       - Ex) docker run --cap-drop=ALL --cap-add=SETGID --cap-add=SETUID --cap-add=CHOWN first-image:0.1 bash
-        - --cap-drop=ALL : 모든 Capabilities을 제거한다. (Capabilities에 해당하는 권한은 레퍼런스 알아서 찾아보기)
-        - --cap-add=SETGID : 모든 권한을 삭제했기 때문에 필요한 권한을 add 해준다.
+        - --cap-drop=ALL : 모든 Capabilities를 제거한다. (Capabilities에 해당하는 권한은 레퍼런스 알아서 찾아보기)
+        - --cap-add=SETGID : 모든 권한을 삭제했기 때문에 필요한 권한을 add해 준다.
   - Dockerfile에서의 권한 조정
-    - Dockerfile로 이미지를 빌드할 때는 높은 권한으로 실행되기 때문에 제한이 필요없다.
+    - Dockerfile로 이미지를 빌드할 때는 높은 권한으로 실행되기 때문에 제한이 필요 없다.
     - 하지만 컨테이너 이미지를 이용하여 컨테이너를 실행할 때는 제한이 필요하다.
     - 위와 동일하게 'docker run --cap-drop=ALL --cap-add=SETGID ...' 명령어로 컨테이너 실행 시 권한 조정이 가능하다.
   - 일반 유저로 컨테이너 실행
@@ -701,11 +701,11 @@
 
 ### Secrets Management
 - Secret
-  - Secret은 보안이 필요한 민감한 데이터를 클러스터 단위에서 안전하게 관리할 수 기술이다.
-  - Docker Swarm Mode에서 생성 된 Service에서 사용 가능하다.
-  - Docker Swarm의 Secret에 있는 데이터는 항상 암호화 되어있다.
+  - Secret은 보안이 필요한 민감한 데이터를 클러스터 단위에서 안전하게 관리할 수 있는 기술이다.
+  - Docker Swarm Mode에서 생성된 Service에서 사용 가능하다.
+  - Docker Swarm의 Secret에 있는 데이터는 항상 암호화되어 있다.
   - Secret은 파일 형태로 컨테이너에 마운트된다.
-  - Secret의 데이터는 해당 Sercret이 삽입된 Service와 이에 속하여 구동 중인 컨테이너에서만 접근이 가능하다.
+  - Secret의 데이터는 해당 Secret이 삽입된 Service와 이에 속하여 구동 중인 컨테이너에서만 접근이 가능하다.
 - 명령어
   - 목록 조회
     - docker secret ls
@@ -714,18 +714,18 @@
 - 실습
   - secret 생성
     - echo "qwer1234" | docker secret create my_db_password -
-    - 암호화가 되어있다지만 실제로 암호를 secret으로 사용하는 것은 좋은 방법이 아니다.
+    - 암호화가 되어 있다지만 실제로 암호를 secret으로 사용하는 것은 좋은 방법이 아니다.
   - secret을 사용한 DB 컨테이너 실행
     - docker service create --name my-db --replicas 1 --secret source=my_db_password,target=mariadb_root_password -e MARIADB_ROOT_PASSWORD_FILE="/run/secrets/mariadb_root_password" mariadb:latest
     - 생성한 secret을 사용하여 MariaDB의 패스워드를 설정한다.
   - MariaDB 접속
-    - mariadb -h127.0.0.1 -uroot -p 명령어를 실행하면, 비밀번호를 입력하는 콘솔이 나타나며 이 때 qwer1234를 입력한다.
+    - mariadb -h127.0.0.1 -uroot -p 명령어를 실행하면, 비밀번호를 입력하는 콘솔이 나타나며 이때 qwer1234를 입력한다.
     - 패스워드를 통해 정상적으로 접속을 했다는 것은 qwer1234가 secret 기반으로 정상적으로 사용되었다는 것을 의미한다.
 
 <br>
 
 ### Docker Container Logging
-- Docker Container Logging 이란?
+- Docker Container Logging이란?
   - 도커 컨테이너 내부에서 발생되는 다양한 기록들을 의미한다.
   - 로그 메시지를 파악해줌으로써 장애 시, 어떠한 문제가 생겼는지 등에 대한 추적이 가능하다.
 - 로그 확인 방법
@@ -735,11 +735,11 @@
     - 리눅스의 경우에만 사용 가능한 방법이다.
     - docker inspect 명령어를 통해 LogPath 확인
     - LogPath의 경로로 접근하여 파일을 확인한다.
-      - LogPath의 경로는 보통 /var/lib/docker/containers/[컨테이너ID]/[컨테이너ID]-json.log 이다.
+      - LogPath의 경로는 보통 /var/lib/docker/containers/[컨테이너ID]/[컨테이너ID]-json.log이다.
       - 윈도우와 Mac의 경우 해당 경로에 실제 파일이 없어 직접 접근하여 로그 파일을 볼 수 없다.
   - syslog 활용
     - syslog는 유닉스 계열의 운영체제에서 로그를 수집하는 도구이다. 이 때문에 리눅스에서만 사용 가능한 방법이다.
-      - 도커 컨테이너 뿐만 아니라 커널 및 응용프로그램에 의해 발생하는 로그 모두가 생성된다.
+      - 도커 컨테이너뿐만 아니라 커널 및 응용 프로그램에 의해 발생하는 로그 모두가 생성된다.
     - docker run 명령어에 '--log-driver syslog'를 추가하여 사용할 수 있다.
       - 컨테이너에서 발생한 로그가 syslog에 모이게 된다.
       - 이렇게 syslog를 확인하는 방법은
@@ -758,7 +758,7 @@
   - 특징
     - 모니터링 기능을 제공해주는 서비스 중 하나이다.
     - 여러 개의 컨테이너의 상태를 추적할 수 있다.
-    - 마이크로 서비스로 작성되어 있는 서비스 구조에서 여러개로 분산되어 있는 서비스들에 대한 모니터링을 가능하게 지원해준다.
+    - 마이크로 서비스로 작성되어 있는 서비스 구조에서 여러 개로 분산되어 있는 서비스들에 대한 모니터링을 가능하게 지원해준다.
   - 적용
     - 리눅스 환경이라면 /etc/docker/daemon.json 파일에 메트릭스 정보를 추가한다.
       - "metrics-addr"의 0.0.0.0은 Prometheus를 호출하는 모든 서비스에 대해 메트릭스를 수집하겠다는 설정이다. (JSON 파일이므로 주석은 포함할 수 없다)
@@ -778,9 +778,9 @@
 - Docker Buildx란?
   - 멀티 플랫폼에서 사용할 수 있는 이미지를 만들기 위한 기술이다.
   - 만약 macOS에서 이미지 빌드를 한 후, 리눅스에서 사용할 경우 OS가 달라 이미지를 사용할 수 없을 수도 있다.
-  - 이 때 사용할 수 있는 기술이 Docker Buildx이다.
+  - 이때 사용할 수 있는 기술이 Docker Buildx이다.
 - 지원 가능한 플랫폼 확인
-  - 'docker buildx ls' 명령어를 사용하여 지원가능한 플랫폼을 확인할 수 있다.
+  - 'docker buildx ls' 명령어를 사용하여 지원 가능한 플랫폼을 확인할 수 있다.
 - Cross Platform Build 테스트
   - 이미지 생성 (macOS에서 실행)
     - Dockerfile 작성 및 실행
@@ -795,7 +795,7 @@
       - docker run -it 1992choi/my-node:m1 bash
       - 위의 명령어 실행 시, 오류가 발생한다.
         - 플랫폼이 다르기 때문
-  - 해결방법
+  - 해결 방법
     - Buildx를 사용하여 멀티 플랫폼을 위한 이미지를 생성한다.
       - 지원하는 플랫폼 확인
         - docker buildx imagetools inspect node:alpine
@@ -822,7 +822,7 @@
       - Docker cli와 유사한 툴이다.
       - 컨테이너 생성, 유지 및 관리를 위해 사용하는 툴이다.
       - daemon-less로 동작한다.
-      - root 권한이 필요없다.
+      - root 권한이 필요 없다.
   - Docker Registry를 대신하는 기술
     - Harbor
       - 특징
@@ -860,8 +860,8 @@
             - vi v3ext.cnf
               - Key와 동일한 위치에서 작업
               - subjectAltName = IP:192.168.0.33, IP:127.0.0.1
-                - harbor가 설치되고자하는 호스트 PC의 IP를 입력하면 된다.
-          - Cert파일 생성
+                - harbor가 설치되고자 하는 호스트 PC의 IP를 입력하면 된다.
+          - Cert 파일 생성
             - openssl x509 -req -sha512 -days 365 -extfile v3ext.cnf -CA ca.crt -CAkey ca.key -CAcreateserial -in server.csr -out server.crt
             - openssl x509 -inform PEM -in server.crt -out server.cert
           - Docker Engine에 인증서 관련 파일 옮기기
@@ -895,12 +895,12 @@
           - ./install.sh
         - Harbor 접속 및 사용
           - 브라우저로 192.168.0.33 접속
-          - 계정정보 : admin / Harbor12345
-            - 계정정보는 harbor.yml 파일에 명시되어 있다.
+          - 계정 정보 : admin / Harbor12345
+            - 계정 정보는 harbor.yml 파일에 명시되어 있다.
           - Project 생성
           - docker와 Harbor 연결 (my-harbor 컨테이너에서 실행)
             - $ docker login 192.168.0.33
-            - 위의 명령어 입력 후 나오는 로그인 ID와 PW는 위의 계정정보와 동일하게 입력하면 된다.
+            - 위의 명령어 입력 후 나오는 로그인 ID와 PW는 위의 계정 정보와 동일하게 입력하면 된다.
           - Harbor에 이미지 올리기 (my-harbor 컨테이너에서 실행)
             - 이미지 받기
               - 현재 작업하는 컨테이너에는 이미지가 없기 때문에 이미지 업로드를 위해 이미지를 다운로드 받는다.
@@ -937,7 +937,7 @@
 
 
 ## 최종 실습
-### Docker Compose를 이용한 멀티컨테이너 환경 구축
+### Docker Compose를 이용한 멀티 컨테이너 환경 구축
 - 네트워크 생성
   - docker network create --driver bridge my-network
 - docker-compose
@@ -976,7 +976,7 @@
     - 소스코드를 관리한다.
   - Harbor
     - 도커 이미지가 저장될 저장소
-    - Docker 안의 또다른 Docker를 설치하는 dind 방식으로 구성한다.
+    - Docker 안의 또 다른 Docker를 설치하는 dind 방식으로 구성한다.
   - Jenkins
     - Git으로부터 코드를 가져와서 빌드 > 테스트 > 패키징 순서로 진행되는 CI/CD 작업을 진행한다.
     - 젠킨스 설치를 위해 JDK가 필요하다.
@@ -986,10 +986,10 @@
   - ArgoCD
     - 전반적인 배포를 담당한다.
       - 무엇을 배포할 것인지
-      - 컨테이너를 몇개 실행할 것인지
+      - 컨테이너를 몇 개 실행할 것인지
       - 어느 노드에 배치할 것인지
       - 트래픽 증가, 기존 컨테이너 이상 등에 어떻게 대응할 것인지를 Kubernetes에 전달한다.
-    - 배포전략을 git으로 관리할 수 있다.
+    - 배포 전략을 git으로 관리할 수 있다.
       - deployment.yml
       - service.yml
 
@@ -1056,7 +1056,7 @@
 <br>
 
 ### Jenkins + Harbor 연계 프로젝트
-- 실습강의
+- 실습 강의
   - Docker를 활용한 자동화 빌드 시스템 구축 - Jenkins + Harbor 연계 프로젝트
 - 강의 내 젠킨스 추가 작업
   - 젠킨스 추가 작업 (젠킨스를 설치한 컨테이너에서 실행)
@@ -1065,7 +1065,7 @@
     - vi /etc/docker/daemon.json
       - ```
         {
-          "insecure-registries": ["129.168.0.33", "127.0.0.1"]
+          "insecure-registries": ["192.168.0.33", "127.0.0.1"]
         }
         ```
     - 도커 재실행
@@ -1083,7 +1083,7 @@
       - '/section11/docker-compose/jenkins/Jenkinsfile2' 내용 Copy
     - 매개변수
       - '이 빌드는 매개변수가 있습니다.' 체크
-      - 매개변수 추가 (script에서 사용되는 값을 파라미터로 받아야한다.)
+      - 매개변수 추가 (script에서 사용되는 값을 파라미터로 받아야 한다.)
         - MAVEN_BUILD (Boolean, Set by Default 체크)
         - DOCKER_BUILD (Boolean, Set by Default 체크)
         - DOCKER_IMAGE_TAG (String)
@@ -1103,26 +1103,26 @@
   - Docker desktop > Settings > Kubernetes > Enable Kubernetes 체크 > Apply & restart
 - ArgoCD 
   - namespace 생성
-    - 격리되어 있는 작업환경을 생성한다.
+    - 격리되어 있는 작업 환경을 생성한다.
     - kubectl create namespace argocd
   - 설치
     - kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/v2.3.3/manifests/install.yaml
     - -n 옵션은 namespace를 의미한다.
   - pod 확인
     - kubectl get pod -n argocd
-  - 서비스정보 확인
+  - 서비스 정보 확인
     - kubectl get svc -n argocd
   - 설정 변경
     - kubectl edit svc argocd-server -n argocd
       - 'type: ClusterIP'를 'type: NodePort'로 변경
   - 접속
-    - kubectl get svc -n argocd 입력하여 argocd-server의 포트확인
-      - 80포트와 포워딩된 포트번호를 확인한다.
+    - kubectl get svc -n argocd 입력하여 argocd-server의 포트 확인
+      - 80포트와 포워딩된 포트 번호를 확인한다.
       - Ex) 80:30925
     - http://localhost:30925/
       - 계정 및 패스워드 입력
         - admin / Jjtme7A-pUdfCZ1L
-      - 패스워드를 알아내는 방법은 몇가지가 있는데, argocd cli를 설치하여 획득하는 것이 간단하다.
+      - 패스워드를 알아내는 방법은 몇 가지가 있는데, argocd cli를 설치하여 획득하는 것이 간단하다.
         - kubectl 명령어를 통한 방법
           - kubectl get secret argocd-initial-admin-secret -n argocd -o "jsonpath={.data.password}" | base64 -d
         - argocd cli를 통한 방법
@@ -1130,21 +1130,21 @@
   - argocd cli 설치
     - brew install argocd
 - Argocd를 이용한 Kubernetes 환경에 배포
-  - 설정파일 준비
+  - 설정 파일 준비
     - /section11/argocd/deployment.yml
     - /section11/argocd/kustomization.yml
     - /section11/argocd/service.yml
   - App 생성
     - Argocd 접속 후 CREATE APPLICATION
-      - Application Name: acgocd-hello-web
+      - Application Name: argocd-hello-web
       - Project: default
       - SYNC POLICY: Manual
       - Repository URL: https://github.com/1992choi/docker-devops.git
-        - 설정파일이 있는 깃 주소
+        - 설정 파일이 있는 깃 주소
       - Revision: main
-        - 설정파일이 있는 깃 주소의 브랜치
+        - 설정 파일이 있는 깃 주소의 브랜치
       - Path: section11/docker-compose/argocd
-        - 설정파일이 있는 깃의 base 디렉토리 경로
+        - 설정 파일이 있는 깃의 base 디렉토리 경로
       - Cluster URL: https://kubernetes.default.svc
       - Namespace: default
   - Kubernetes 연동

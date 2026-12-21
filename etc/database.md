@@ -22,7 +22,7 @@
     - SELECT NOW()- INTERVAL 1 DAY
 
 ### json 형태 포맷에서 특정 값 추출
-- json 문자열에서 memberName 필드의 값을 추출 (MySQL 8 버전에서는 컬럼타입이 Json 이거나 varchar 이거나 상관없이 사용가능)
+- json 문자열에서 memberName 필드의 값을 추출 (MySQL 8 버전에서는 컬럼타입이 Json 이거나 varchar 이거나 상관없이 사용 가능)
     - SELECT JSON_UNQUOTE(JSON_EXTRACT(your_column, '$.memberName')) FROM your_table;
 
 
@@ -36,7 +36,7 @@
 - 대소문자를 구분할 때 사용할 수 있다.
 
 ### ESCAPE
-- LIKE 연산으로 '%' 나 '_' 가 포함된 문자를 검색하고자 할때 사용한다.
+- LIKE 연산으로 '%' 나 '_' 가 포함된 문자를 검색하고자 할 때 사용한다.
     - Ex) SELECT * FROM BOARD WHERE TITLE LIKE '%\\%%' ESCAPE '\\'
     - Ex) SELECT * FROM BOARD WHERE TITLE LIKE '%\\_%' ESCAPE '\\'
 
@@ -67,7 +67,7 @@
     - SELECT * FROM user_sequences
 - 현재 시퀀스 조회
     - SELECT 시퀀스명.currval FROM dual
-        - nextval을 실행 후, 같은 세션동안만 사용 가능하다.
+        - nextval을 실행 후, 같은 세션 동안만 사용 가능하다.
 - 다음 시퀀스 확인
     - SELECT 시퀀스명.nextval FROM dual
 
@@ -80,7 +80,7 @@
 ### 최대값을 사용한 시퀀스 생성
 - SELECT LPAD(TO_CHAR(NVL(MAX(컬럼명), 0) + 1), 5, '0') FROM 테이블명
 
-### 중복 데이터조회
+### 중복 데이터 조회
 - SELECT COL1, COUNT(\*) FROM TABLE_NAME GROUP BY COL1 HAVING COUNT(\*) > 1;
 - SELECT COL1, COL2, COUNT(\*) FROM TABLE_NAME GROUP BY COL1, COL2 HAVING COUNT(\*) > 1;
 
@@ -97,7 +97,7 @@
 - 어제 날짜
     - SELECT SYSDATE-1 FROM DUAL
 
-### 해당월의 전체날짜 구하기
+### 해당 월의 전체 날짜 구하기
 - 202205를 입력하면 2022-05-01부터 2022-05-31까지 얻을 수 있다.
 - ```
   SELECT  TO_CHAR(DT + LEVEL -1, 'yyyy-MM-dd') AS YYYYMMDD

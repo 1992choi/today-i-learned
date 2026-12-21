@@ -2,7 +2,7 @@
 
 <br><br>
 
-## 학습정리
+## 학습 정리
 ### 글로벌 환경설정
 - ```
   -- 문자셋 관련 설정 전체 조회 (server, database, client, connection 등)
@@ -20,7 +20,7 @@
   -- 현재 MySQL 서버에 접속해 있는 클라이언트의 수
   SHOW STATUS LIKE 'Threads_connected';
   
-  -- 서버가 마지막으로 시작 된 후부터 지금까지 경과된 시간 (초단위)
+  -- 서버가 마지막으로 시작된 후부터 지금까지 경과된 시간 (초 단위)
   SHOW STATUS LIKE 'Uptime';
   
   -- InnoDB / MyISAM 메모리 설정 값을 MB 단위로 조회
@@ -62,7 +62,7 @@
   SHOW VARIABLES LIKE '%log%';
   ```
 
-### 접근관리
+### 접근 관리
 - ```
   -- 데이터베이스 생성
   -- utf8mb4: 이모지 및 다국어(한글, 영어, 특수문자)까지 모두 지원
@@ -124,7 +124,7 @@
   FLUSH PRIVILEGES; 
   ```
 
-### 성능지표
+### 성능 지표
 - ```
   -- 연결 상태 상세 정보
   SELECT ID, USER, HOST, DB, COMMAND, TIME, STATE, LEFT(INFO, 100) as QUERY_SNIPPET
@@ -267,7 +267,7 @@
     - 디스크 I/O 감소와 조회 성능 향상 효과 발생
   
   - 프루닝이 동작하지 않는 경우
-    - 파티션 키에 함수가 적용된 경우 예 DATE(created_at), YEAR(created_at)
+    - 파티션 키에 함수가 적용된 경우 (예: DATE(created_at), YEAR(created_at))
     - 파티션 키가 WHERE 조건에 포함되지 않은 경우
     - 모든 파티션을 스캔하게 되어 성능 이점이 사라짐
   
@@ -314,7 +314,7 @@
     AND PARTITION_NAME IS NOT NULL;
   ```
 
-### 인덱스 최적화 설계기법
+### 인덱스 최적화 설계 기법
 - ```
   /*
     좋은 인덱스 설계
@@ -349,7 +349,7 @@
       매우 높은 카디널리티를 가지는 컬럼임
       → 조건에 사용되면 전체 데이터 중 극히 일부 행만 빠르게 좁힐 수 있음
 
-    - status는 active / inactive / pending 처럼
+    - status는 active / inactive / pending처럼
       값의 종류가 제한적인 낮은 카디널리티 컬럼임
       → 단독으로는 필터링 효과가 약함
 
@@ -372,7 +372,7 @@
   /*
     title 접두사(prefix) 인덱스 설명
 
-    - title 컬럼이 VARCHAR/TEXT 처럼 길이가 긴 경우
+    - title 컬럼이 VARCHAR/TEXT처럼 길이가 긴 경우
       전체 길이를 인덱싱하면 인덱스 크기가 커지고 성능 및 메모리 효율이 저하됨
 
     - 자주 검색에 사용되는 앞부분만 잘라 인덱싱하면
@@ -382,7 +382,7 @@
       실제 데이터 분포를 기준으로 중복이 과도하지 않은 길이를 선택하는 것이 중요함
 
     - LIKE 'prefix%' 형태의 검색에서 특히 효과적이며
-      '%keyword%' 와 같은 중간 검색에는 인덱스 활용이 제한됨
+      '%keyword%'와 같은 중간 검색에는 인덱스 활용이 제한됨
   */
   CREATE INDEX idx_articles_title_prefix ON articles(title(20));
   ```
@@ -417,8 +417,8 @@
     - 다만 NOT IN은 서브쿼리 결과에 NULL이 단 하나라도 있으면 전체 결과가 빈 값으로 반환되는 유명한 함정이 있어 주의가 필요함
     - 소량의 고정된 결과일 때는 큰 문제 없음
   - 성능 관점 정리
-    - 데이터가 많고 중복이 많을수록 EXISTS 가 유리
-    - 실무에서는 EXISTS 를 기본 선택으로 사용하는 것이 안전함
+    - 데이터가 많고 중복이 많을수록 EXISTS가 유리
+    - 실무에서는 EXISTS를 기본 선택으로 사용하는 것이 안전함
 
 ### UPDATE & DELETE 완벽 가이드
 - ALTER TABLE logs DROP PARTITION p_202301;
@@ -614,7 +614,7 @@
   - 거대한 테이블을 논리적인 기준을 잡고 나눠서 저장하는 기법
   - 위에서 정리한 내용 참고
 - Sharding
-  - Sharding 이란?
+  - Sharding이란?
     - 데이터를 여러 DB로 수평 분할하여 저장하는 방식
     - 단일 DB의 용량 한계 및 쓰기 성능 한계를 해결하기 위한 확장 전략
     - Scale-up이 아닌 Scale-out을 가능하게 함
@@ -656,7 +656,7 @@
   - 읽기 시 압축 해제가 필요하므로 CPU 사용량은 증가
   - 자주 조회되지 않는 데이터일수록 효과적
   - InnoDB는 테이블/페이지 단위 압축을 지원
-  - 압축 테이블 사용예시
+  - 압축 테이블 사용 예시
     - ```
       -- 압축 기능을 활성화하여 테이블 생성
       CREATE TABLE logs_compressed (
@@ -695,4 +695,4 @@
   - 읽기 빈도가 매우 낮은 데이터를 대상으로 함
 
 ### 섹션 7
-- MySQL 보다 설계 관점의 강의내용이라 정리하지 않음
+- MySQL보다 설계 관점의 강의 내용이라 정리하지 않음

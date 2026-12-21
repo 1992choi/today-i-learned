@@ -2,7 +2,7 @@
 
 <br><br>
 
-## Part 1 학습정리
+## Part 1 학습 정리
 ### CHAR vs VARCHAR
 - 공통점
   - 문자열 저장용 컬럼
@@ -32,8 +32,8 @@
       - 기본적으로 길이 정보를 저장하지 않음
       - 항상 고정된 길이를 사용하기 때문
       - 단, UTF-8 같은 가변 길이 문자셋을 사용하는 경우 내부적으로 길이 관리가 필요할 수 있음
-- CHAR 저장방식
-  - 예: column1 이 CHAR(10) 컬럼이고 값으로 "ABCD"가 저장되는 경우
+- CHAR 저장 방식
+  - 예: column1이 CHAR(10) 컬럼이고 값으로 "ABCD"가 저장되는 경우
     - 실제 문자 데이터
       - ABCD
       - 4바이트 사용
@@ -44,8 +44,8 @@
       - ABCD + 공백 6바이트
     - 즉 실제 데이터 길이가 4여도
       - 항상 10바이트 공간을 사용함
-- VARCHAR 저장방식
-  - 예: column1 이 VARCHAR(10) 컬럼이고 값으로 "ABCD"가 저장되는 경우
+- VARCHAR 저장 방식
+  - 예: column1이 VARCHAR(10) 컬럼이고 값으로 "ABCD"가 저장되는 경우
     - 길이 정보
       - "4글자"라는 정보를 저장
       - 1바이트 사용
@@ -56,7 +56,7 @@
       - 길이 정보 1바이트
       - 실제 문자 4바이트
 - CHAR 타입의 공간 낭비
-  - 가변폭이 큰 경우, 공간낭비가 심함
+  - 가변폭이 큰 경우, 공간 낭비가 심함
     - 예
       - CHAR(100) 컬럼 존재
     - 실제 저장되는 데이터 길이
@@ -69,7 +69,7 @@
         - 90바이트
     - 결과
       - 90바이트 공간이 사용되지 않고 낭비됨
-- 컬럼 값의 길이 변경시 작동 방법
+- 컬럼 값의 길이 변경 시 작동 방법
   - VARCHAR(10) 컬럼에 기존 값이 "ABCD"라고 가정
   - 이후 값이 "ABCDEF"로 변경되는 상황
     - 기존 레코드
@@ -92,7 +92,7 @@
         - 조회 시 여러 위치를 읽어야 함
         - 디스크 I/O 증가
         - 조회 성능 저하 발생
-- VARCHAR보다 CHAR 를 선택해야하는 경우
+- VARCHAR보다 CHAR를 선택해야 하는 경우
   - 값의 가변 길이 범위 폭이 좁고
   - 자주 변경되는 경우 (특히 인덱스된 컬럼인 경우)
     - CHAR 특징
@@ -117,11 +117,11 @@
 ### VARCHAR vs TEXT
 - 공통점
   - 문자열 속성 값을 저장
-  - 최대 65,535 Bytes 까지 저장 가능
+  - 최대 65,535 Bytes까지 저장 가능
   - 문자셋에 따라 실제 저장 가능한 문자 수는 달라질 수 있음
 
 - 차이점
-  - VARCHAR 타입에는 지정된 글자 수 만큼만 저장 가능
+  - VARCHAR 타입에는 지정된 글자 수만큼만 저장 가능
     - 예: VARCHAR(100) → 최대 100문자까지만 저장 가능
   - TEXT 타입은 인덱스 생성 시 반드시 Prefix 길이 지정 필요
     - TEXT는 전체 길이에 대한 인덱스를 바로 생성할 수 없음
@@ -187,8 +187,8 @@
     - 일반적으로 COUNT(*)가 더 빠르다고 생각하지만 항상 그렇지는 않음
     - 데이터가 많은 경우, 오히려 COUNT(*)가 더 느릴 수 있음
     - 이유
-      - SELECT * 는 보통 LIMIT과 함께 사용됨
-      - COUNT(*) 는 전체 레코드를 끝까지 스캔해야 함
+      - SELECT *는 보통 LIMIT과 함께 사용됨
+      - COUNT(*)는 전체 레코드를 끝까지 스캔해야 함
 - COUNT(*) VS COUNT(DISTINCT)
   - COUNT(*)
     - 단순 레코드 건수 확인
@@ -225,7 +225,7 @@
         - 잘못된 페이지 요청에도 대응 가능
         - 사용자 입장에서 자연스럽게 마지막 페이지로 이동되는 UX 제공
 - COUNT(DISTINCT) 튜닝
-  - ORM에서 COUNT(DISTINCT) 자동 생성되는 경우 존재
+  - ORM에서 COUNT(DISTINCT)가 자동 생성되는 경우 존재
   - 문제
     - 중복 제거 과정 추가
     - 임시 테이블, 정렬 비용 발생
@@ -244,7 +244,7 @@
   - 원하는 전체 데이터에 대해 부분적으로 나눠서 데이터를 조회하는 방법
     - 한 번에 전체 데이터를 조회하지 않고 필요한 만큼만 조회
     - DB 및 애플리케이션 서버의 리소스 사용 효율 증가
-    - 처리시간 단축
+    - 처리 시간 단축
 - 쿼리 작성 방법
   - DB 서버에서 제공하는 LIMIT & OFFSET 구문을 사용하는 경우가 많음
     - 하지만 잘못 사용할 경우 오히려 DBMS 서버에 더 많은 부하가 생김
@@ -377,7 +377,7 @@
     - 전체 성능이 크게 달라짐
 
 ### Lateral Derived Table
-- Lateral Derived Table 이란?
+- Lateral Derived Table이란?
   - FROM 절에서 사용하는 파생 테이블(Derived Table)의 확장 개념
   - 일반 Derived Table은 바깥 테이블 컬럼을 참조할 수 없지만
     - LATERAL을 사용하면 같은 FROM 절의 앞 테이블 컬럼을 참조 가능
@@ -424,7 +424,7 @@
 
 ### SELECT ... FOR UPDATE
 - SELECT 구문
-  - MySQL에서는 SELECT 구문은 REPEATABLE-READ 을 지원한다
+  - MySQL에서는 SELECT 구문은 REPEATABLE-READ를 지원한다
     - 동일 트랜잭션 내에서는 같은 데이터를 여러 번 조회해도 동일한 결과를 보장
   - Non-Locking consistent read (MVCC)
     - SELECT는 기본적으로 Lock을 걸지 않고 데이터를 조회
@@ -437,7 +437,7 @@
     - FOR UPDATE는 현재 시점의 최신 커밋 데이터를 읽고 Lock을 건다
     - 예시
       - 트랜잭션 A
-        - UPDATE wallet SET balance = 50 WHERE user_id = 'A' (아직 커밋 안함)
+        - UPDATE wallet SET balance = 50 WHERE user_id = 'A' (아직 커밋 안 함)
       - 트랜잭션 B
         - SELECT balance FROM wallet WHERE user_id = 'A'
           - 결과: 이전 값 (예: 100) → MVCC
@@ -448,7 +448,7 @@
     - 데이터를 조회 후 수정해야 하는 경우
     - 동시성 제어가 필요한 경우
     - 이유
-      - 단순 SELECT 후 UPDATE 하면
+      - 단순 SELECT 후 UPDATE하면
         - 다른 트랜잭션이 동시에 수정 가능
       - FOR UPDATE 사용 시
         - 조회 시점에 Lock을 걸어 다른 트랜잭션 접근 차단
@@ -485,7 +485,7 @@
     - 의미
       - 댓글 생성 과정 동안 해당 게시글이 삭제되지 않도록 보장
   - 주의사항
-    - FOR SHARE 이후 UPDATE 또는 DELETE 가 실행될 경우, FOR SHARE 자제
+    - FOR SHARE 이후 UPDATE 또는 DELETE가 실행될 경우, FOR SHARE 자제
       - 이유
         - 처음에는 S-Lock(공유락) 획득
         - 이후 UPDATE/DELETE 시 X-Lock(배타락) 필요
@@ -561,7 +561,7 @@
   - Virtual ↔ Stored 상호 변경 불가
   - 유효성 검사 옵션
     - WITHOUT VALIDATION
-      - 옵션을 주지 않을경우의 기본값
+      - 옵션을 주지 않을 경우의 기본값
       - 기존 데이터 검증하지 않음
       - 잘못된 값이 존재할 수 있음
     - WITH VALIDATION
@@ -606,7 +606,7 @@
 - 제한사항
   - 비결정적 함수 사용 불가
   - 일반 컬럼 + Prefix 컬럼 혼합 키 구성 불가
-  - 공간 / 전문검색 인덱스 지원 안함
+  - 공간 / 전문검색 인덱스 지원 안 함
   - Primary Key에 표현식 포함 불가
     - PK는 레코드를 식별하는 "실제 저장 값"이어야 함
     - 표현식은 계산 결과이므로 값의 안정성 및 일관성 보장이 어려움
@@ -698,7 +698,7 @@
       FROM users;
 
 ### Prepared Statement
-- Prepared Statement 이란?
+- Prepared Statement란?
   - SQL을 미리 준비(Prepare)하고, 이후 파라미터만 바꿔 실행하는 방식
   - SQL 구조와 데이터(파라미터)를 분리하여 실행
   - 예시
@@ -720,7 +720,7 @@
   - 단점
     - 메모리 사용량 증가
       - Prepared Statement마다 서버에 파싱 결과를 저장
-      - 커넥션 수 × 쿼리 수 만큼 메모리 사용
+      - 커넥션 수 × 쿼리 수만큼 메모리 사용
     - 2번의 Network round-trip 필요
       - Prepare 요청 1번
       - Execute 요청 1번
@@ -741,7 +741,7 @@
     - 과거 MySQL 서버 미지원 시 이를 보완하기 위해 등장
   - Server-side Prepared Statement
     - MySQL 서버에서 직접 처리
-    - useServerPrepStmts=TRUE 일 때만 사용
+    - useServerPrepStmts=TRUE일 때만 사용
     - 기본값은 FALSE (환경에 따라 TRUE로 설정되기도 함)
   - 공통점
     - 둘 다 SQL Injection 방지 가능
@@ -788,7 +788,7 @@
     - SELECT DISTINCT col1, col2 FROM tab WHERE ...
   - 나쁜 예시
     - SELECT DISTINCT(col1), col2 FROM tab WHERE ...
-- LEFT JOIN 사용방법 준수
+- LEFT JOIN 사용 방법 준수
   - 드리븐 테이블 조건은 ON절에 명시
     - WHERE에 작성 시 INNER JOIN처럼 동작
   - 예시 (잘못된 경우)
@@ -849,7 +849,7 @@
   - 권장 방식
     - SELECT COUNT(*) FROM users;
 
-## Part 2 학습정리
+## Part 2 학습 정리
 ### 콜레이션
 - 콜레이션이란?
   - 문자열 비교 및 정렬 규칙
@@ -870,14 +870,14 @@
       - UCA 버전
         - unicode 정렬 규칙 버전 (예: 520 = UCA 5.2.0)
       - 민감도
-        - ci (case insensitive, 대소문자 구분 안함)
+        - ci (case insensitive, 대소문자 구분 안 함)
         - cs (case sensitive, 대소문자 구분)
         - ai (accent insensitive, 악센트 무시)
     - 예시
       - utf8mb4_general_ci
-        - 범용, 대소문자 구분 안함
+        - 범용, 대소문자 구분 안 함
       - utf8mb4_unicode_520_ci
-        - 유니코드 정렬 규칙(UCA 5.2), 대소문자 구분 안함
+        - 유니코드 정렬 규칙(UCA 5.2), 대소문자 구분 안 함
       - utf8mb4_bin
         - 이진 비교 (바이트 단위 비교)
 - 콜레이션 동작 방식
@@ -988,7 +988,7 @@
       - snowflake-uid
       - sonyflake-uid
       - 시간 + 노드 + 시퀀스 조합으로 유니크 값 생성
-  - 대체키 전략 (= Auto Increment + UUID 혼합사용)
+  - 대체키 전략 (= Auto Increment + UUID 혼합 사용)
     - 내부 PK
       - Auto Increment 사용 (성능 최적화)
     - 외부 노출 키
@@ -1013,11 +1013,11 @@
       - 타입 불일치 → 암묵적 형변환 → 인덱스 미사용
     - 개선
       - WHERE str_column = '12345'
-- 인덱싱 되지 않은 컬럼을 OR 조건과 함께 사용
+- 인덱싱되지 않은 컬럼을 OR 조건과 함께 사용
   - 예시
     - WHERE account_type = 1 OR joined_at >= '2026-03-01 00:00:00'
   - 문제
-    - account_type만 인덱스가 걸려있다고 가정할 때, joined_at을 만족하는가를 보기위해서는 풀스캔이 일어날 수 밖에 없음
+    - account_type만 인덱스가 걸려 있다고 가정할 때, joined_at을 만족하는가를 보기 위해서는 풀스캔이 일어날 수밖에 없음
 - 복합 인덱스 선행 컬럼 누락
   - 인덱스
     - (account_type, joined_at)
@@ -1051,7 +1051,7 @@
     - NULL 여부와 관계없이 모든 레코드 포함
   - COUNT(column)
     - 해당 컬럼이 NULL이 아닌 행만 카운트
-- 실행계획
+- 실행 계획
   - WHERE 조건이 있는 COUNT 쿼리
     - Covering Index 또는 Non-Covering Index 사용
       - Covering Index
@@ -1079,14 +1079,14 @@
 
 ### SELECT ... FOR UPDATE [ NOWAIT | SKIP LOCKED ]
 - NOWAIT
-  - 잠금 대상 레코드가 이미 잠겨있으면 대기하지 않고 즉시 에러 반환
+  - 잠금 대상 레코드가 이미 잠겨 있으면 대기하지 않고 즉시 에러 반환
   - 트랜잭션은 유지됨 (자동 롤백되지 않음)
   - 활용
     - 잠금 대기가 비정상 상황인 경우
     - 빠른 실패 처리 필요 시
 - SKIP LOCKED
   - 이미 잠긴 레코드는 제외하고 잠금 가능한 레코드만 조회 + 잠금
-  - 모든 레코드가 잠겨있으면 빈 결과 반환
+  - 모든 레코드가 잠겨 있으면 빈 결과 반환
     - 이 경우에도 상황에 따라 Gap Lock 발생 가능
   - 활용
     - 선착순 처리 (쿠폰, 이벤트)
@@ -1370,22 +1370,22 @@
     WHERE o.status = 'CANCELLED';
     ```
 - 주의사항
-  - 참조하는 테이블들의 데이터는 읽기 잠금(Shared Lock)이 발생하므로 잠금경합이 발생할 수 있음
+  - 참조하는 테이블들의 데이터는 읽기 잠금(Shared Lock)이 발생하므로 잠금 경합이 발생할 수 있음
   - JOIN UPDATE의 경우 조인되는 테이블들의 관계가 1:N일 때, N 테이블의 컬럼 값을 1 테이블에 업데이트하는 경우 예상과는 다르게 처리될 수 있음 (N:M 관계도 마찬가지)
-  - 단일 UPDATE / DELETE 쿼리보다 쿼리 형태가 복잡하므로, 반드시 사전에 쿼리 실행계획 확인 필요 (부하 유발할 수 있으므로)
+  - 단일 UPDATE / DELETE 쿼리보다 쿼리 형태가 복잡하므로, 반드시 사전에 쿼리 실행 계획 확인 필요 (부하 유발할 수 있으므로)
 
 ### 커넥션 관리
 - Max Connection 설정
-  - MySQL에서는 max_connections 라는 설정값을 통해서 Server-side에서 커넥션 수를 설정할 수 있다.
-  - 최대 8k ~ 10k 까지 가능하다.
+  - MySQL에서는 max_connections라는 설정값을 통해서 Server-side에서 커넥션 수를 설정할 수 있다.
+  - 최대 8k ~ 10k까지 가능하다.
   - 실제 운영 환경에서는 보통 200 ~ 1000 사이로 설정하는 경우가 많다.
     - 트래픽 규모, 서버 스펙(CPU/Memory), 애플리케이션의 Connection Pool 크기에 따라 조정
     - 무작정 크게 설정하면 메모리 사용량 증가 및 컨텍스트 스위칭 비용 증가
 - Connection Pool 설정
   - Client-side Pool Max
     - 응용 프로그램의 특성에 따라서 상이하지만
-      - Connection pool 사용은 필수이면 좋다.
-      - 시작 설정은 Max 20 ~ 30 으로 시작하여, 필요에 따라 늘려가면 된다.
+      - Connection pool 사용은 필수라고 보면 좋다.
+      - 시작 설정은 Max 20 ~ 30으로 시작하여, 필요에 따라 늘려가면 된다.
       - Min = Max * (70% ~ 90%)
         - Min = Max 설정이 성능상 좋지만, Connection 부족 현상 판단이 어렵다.
           - 부연 설명
@@ -1399,7 +1399,7 @@
     - Connection Open 또는 Pool에서 커넥션을 가져오는 설정
     - 밀리초 이하의 값 설정은 권장하지 않음
     - 인프라 여건에 맞춰서 3~10초 정도의 시간 설정 사용
-      - 너무 짧게 가져오는게 문제가 되는 상황
+      - 너무 짧게 가져오는 게 문제가 되는 상황
         - 대부분 Connection을 가져오지 못하는 경우, 일반적으로 다른 Fallback 전략이 없고 재시도 전략을 보통 사용
         - 이 경우 Connection 반복 요청으로 오히려 부가적인 자원을 소모하고 서버에 더욱 좋지 않은 상황을 만들 수 있음
         - 만약 다른 Fallback 전략이 있다면, 짧게 가져가도 됨.
