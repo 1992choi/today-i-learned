@@ -162,8 +162,8 @@
   - 동작 순서
     - 1. 클라이언트로부터 요청이 발생하면 모든 요청은 Dispatcher Servlet으로 전달된다.
     - 2. 요청에 대하여 Handler Mapping은 처리를 할 Controller가 있는지 탐색한다. 
-    - 3. Controller가 결정되면 Dispatcher Servlet은 Handler Adaptor에게 요청 처리를 위임한다.
-    - 4. Handler Adaptor에 의해서 컨트롤러가 호출되고 비즈니스 로직이 수행된다. 
+    - 3. Controller가 결정되면 Dispatcher Servlet은 Handler Adapter에게 요청 처리를 위임한다.
+    - 4. Handler Adapter에 의해서 컨트롤러가 호출되고 비즈니스 로직이 수행된다. 
     - 5. Controller는 비즈니스 로직을 처리하고 그 결과를 Model 객체에 저장하여 View 페이지명과 함께 응답한다. 
     - 6. Dispatcher Servlet은 view name을 View Resolver에게 전달하여 View 객체를 얻는다.
     - 7. View를 호출하면 템플릿 엔진이 동작하여 HTML을 구성한다.
@@ -289,7 +289,7 @@
 - AOP 핵심 용어
   - Aspect
     - 여러 핵심 기능에 적용될 관심사 모듈을 뜻한다.
-    - Aspect는 구체적인 기능을 구현한 Advice와 Advice가 어디에서 적용될지를 결정하는 PointCut의 포괄적인 개념이다.
+    - Aspect는 구체적인 기능을 구현한 Advice와 Advice가 어디에서 적용될지를 결정하는 Pointcut의 포괄적인 개념이다.
   - JoinPoint
     - 추상적인 개념으로 Advice가 적용될 수 있는 모든 위치를 뜻한다.
     - 애플리케이션의 어떤 지점에 AOP를 사용하여 추가적인 로직을 삽입할지 정의한다.
@@ -314,7 +314,7 @@
     - 모든 지점에 적용 가능하다.
     - AspectJ가 제공하는 특별한 컴파일러를 사용해야 하기 때문에 특별한 컴파일러가 필요한 점과 복잡하다는 단점이 있다.
   - 클래스 로딩 시점
-    - .class 파일을 JVM 내부의 클래스 로더에 보관하기 전에 조작하여 부가 기능 로직 추가하는 방식이다.
+    - .class 파일을 JVM 내부의 클래스 로더에 보관하기 전에 조작하여 부가 기능 로직을 추가하는 방식이다.
     - 모든 지점에 적용 가능하다.
     - 특별한 옵션과 클래스 로더 조작기를 지정해야 하므로 운영하기 까다롭다.
   - 런타임 시점
@@ -329,11 +329,11 @@
 - 스프링 AOP Advice 종류
   - ![image](https://github.com/1992choi/today-i-learned/assets/27760576/2c3dae3f-f8b6-4f69-b5ec-c54e52a16b29)
   - @Before
-    - JointPoint가 실행되기 이전 시점에 실행된다.
+    - JoinPoint가 실행되기 이전 시점에 실행된다.
   - @After
-    - JointPoint의 정상 완료 여부에 상관없이 항상 실행된다.
+    - JoinPoint의 정상 완료 여부에 상관없이 항상 실행된다.
   - @AfterReturning
-    - JointPoint가 정상 완료된 후 실행된다.
+    - JoinPoint가 정상 완료된 후 실행된다.
   - @Around
     - JoinPoint 실행 전/후 모두에 적용할 수 있으며, ProceedingJoinPoint.proceed()를 직접 호출하여 대상 메서드의 실행 여부, 실행 시점, 전달 인자, 반환값까지 제어할 수 있는 가장 강력한 Advice이다.
   - @AfterThrowing
@@ -420,7 +420,7 @@
     - HTTP Session과 동일한 생명주기를 가지는 스코프
   - Application (* 웹 스코프)
     - 서블릿 컨텍스트(ServletContext)와 동일한 생명주기를 가지는 스코프
-  - Websocket (* 웹 스코프)
+  - WebSocket (* 웹 스코프)
     - 웹 소켓과 동일한 생명주기를 가지는 스코프   
 - 싱글톤 빈에 프로토타입 빈을 주입하면 생기는 문제
   - 프로토타입 빈은 "요청할 때마다 새 인스턴스"를 주는 스코프인데, 이를 싱글톤 빈의 필드로 주입하면 **싱글톤 빈이 생성되는 시점에 단 한 번만 주입**되고 그 인스턴스가 계속 재사용된다.
@@ -481,11 +481,11 @@
 - 격리 수준 (Isolation Level)
   - DEFAULT
     - 데이터베이스에서 설정된 기본 격리 수준을 따른다. 
-  - READ_UNCOMMITED
+  - READ_UNCOMMITTED
     - 트랜잭션이 아직 커밋되지 않은 데이터를 읽을 수 있다.
     - 세 가지 동시성 부작용(Dirty read, Nonrepeatable read, Phantom read)이 모두 발생한다.
-  - READ_COMMITED
-    - Dirty Read를 방지하기 위해 Commit 된 데이터만 읽을 수 있다.
+  - READ_COMMITTED
+    - Dirty Read를 방지하기 위해 Commit된 데이터만 읽을 수 있다.
     - 나머지 부작용(Nonrepeatable read, Phantom read)은 여전히 발생할 수 있다.
   - REPEATABLE READ
     - 같은 데이터를 여러 번 조회해도 트랜잭션이 끝날 때까지 일관된 결과를 보장한다(Non-Repeatable Read 방지).
@@ -560,7 +560,7 @@
     - Object와 SQL의 필드를 매핑하여 데이터를 객체화하는 기술이다.
     - SQL 문으로 직접 디비를 조작한다.
     - DBMS에 종속적이다.
-    - 관련 기술 : Mybatis, jdbcTemplate
+    - 관련 기술 : MyBatis, jdbcTemplate
 - JPA란?
   - JPA는 Java Persistence API의 약자로, 자바 애플리케이션에서 관계형 데이터베이스를 사용하는 방식을 정의한 인터페이스이다.
   - 여기서 중요하게 여겨야 할 부분은 JPA는 특정 기능을 가지고 있는 라이브러리가 아니고 말 그대로 인터페이스라는 점이다.
@@ -627,7 +627,7 @@
       - 테스트 자체로 통과인지 실패인지 결과가 나와야 하며 이것은 자동적으로 이뤄져야 한다.
     - Thorough / Timely
       - 유닛 테스트는 철저하고 적절한 때에 작성되어야 한다.
-      - 철저하다는 것은 모든 데이터를 검사해야 하므로 최소에서 최대까지 범위를 포함하고, 역할(사용자일 때 혹은 관리자일 때)에 따라서 바뀌는 데이터를 모두 테스트가 가능해야 하며 어떤 케이스가 실패(예외나 오류)하는지도 테스트해야 한다.
+      - 철저하다는 것은 모든 데이터를 검사해야 하므로 최소에서 최대까지 범위를 포함하고, 역할(사용자일 때 혹은 관리자일 때)에 따라서 바뀌는 데이터를 모두 테스트할 수 있어야 하며 어떤 케이스가 실패(예외나 오류)하는지도 테스트해야 한다.
 - 단위테스트와 JUnit
   - JUnit
     - 자바에는 JUnit이라는 단위 테스트를 위한 테스팅 프레임워크가 존재한다.
@@ -689,7 +689,7 @@
 ## Private 메소드 테스트
 - Private 메소드를 테스트하는 방법
   - Java Reflection API 이용
-    - 리플렉션을 이용하면 정적으로 고정된 메소드의 코드를 메타정보로 추상화된 Method를 얻어낼 수 있으며 직접 호출 또한 가능하다.
+    - 리플렉션을 이용하면 정적으로 고정된 메소드의 코드를 메타정보로 추상화한 Method를 얻어낼 수 있으며 직접 호출 또한 가능하다.
     - 테스트하고자 하는 클래스로부터 Method를 추출하여 해당 메소드를 직접 invoke해주면 된다.
   - ReflectionTestUtils 이용
     - Spring에 내장되어 있는 ReflectionTestUtils를 사용해서 간단히 테스트를 할 수 있다.
@@ -725,7 +725,7 @@
     - Presentation Layer의 MVC Controller에 사용한다.
     - 스프링 웹 서블릿에 의해 웹 요청을 처리하는 컨트롤러 빈으로 선정한다.
   - @RestController
-    - @Controller와 유사하나 컨트롤러가 Rest 방식을 처리하기 위한 것임을 명시한다.
+    - @Controller와 유사하나 컨트롤러가 REST 방식을 처리하기 위한 것임을 명시한다.
     - View로 응답하는 것이 아니라 반환 결과를 JSON 형태로 반환한다.
   - @Service
     - Service Class에서 쓰인다.
@@ -741,11 +741,11 @@
     - 요청 데이터(JSON이나 XML 형식)를 바로 Class나 model로 매핑하기 위한 Annotation이다.
   - @ResponseBody
     - HttpMessageConverter를 이용하여 JSON 혹은 xml로 요청에 응답할 수 있게 해주는 Annotation이다.
-    - view가 아닌 JSON 형식의 값을 응답할 때 사용하는 Annotation으로, 문자열을 리턴하면 그 값을 http response header가 아닌 response body에 들어간다.
+    - view가 아닌 JSON 형식의 값을 응답할 때 사용하는 Annotation으로, 문자열을 리턴하면 그 값이 http response header가 아닌 response body에 들어간다.
   - @Transactional
     - 데이터베이스 트랜잭션을 설정하고 싶은 method에 Annotation을 적용하면 method 내부에서 일어나는 데이터베이스 로직이 전부 성공하게 되거나 데이터베이스 접근 중 하나라도 실패하면 다시 롤백할 수 있게 해주는 Annotation이다.
   - @Cacheable (`org.springframework.cache.annotation`)
-    - method 앞에 지정하면 해당 method를 최초에 호출하면 캐시에 적재하고 다음부터는 동일한 method 호출이 있을 때 캐시에서 결과를 가져와서 return 하므로 method 호출 횟수를 줄여주는 Annotation이다.
+    - method 앞에 지정하면 해당 method를 최초에 호출하면 캐시에 적재하고 다음부터는 동일한 method 호출이 있을 때 캐시에서 결과를 가져와서 return하므로 method 호출 횟수를 줄여주는 Annotation이다.
     - 아래 `[JPA] 2차 캐시` 항목에 나오는 `jakarta.persistence.Cacheable`과 이름만 같고 전혀 다른 기술이다. 이쪽은 스프링의 캐시 추상화로 **임의의 메서드 반환값**을 캐싱하는 것이고, 그쪽은 JPA가 **엔티티**를 2차 캐시에 올리도록 지정하는 것이다.
 - Ref.
 [Caffeine Overflow](https://caffeineoverflow.tistory.com/145)
@@ -759,18 +759,18 @@
 - @Value
   - 단일 값 주입만 할 수 있다.
   - RelaxedBinding이 불가능하다.
-  - spEL 적용이 가능하다.
+  - SpEL 적용이 가능하다.
 - @ConfigurationProperties
   - 복수의 값을 바인딩할 수 있다.
   - RelaxedBinding이 가능하다.
-  - spEL 적용이 불가능하다.
-- RelaxedBinding과 spEL
+  - SpEL 적용이 불가능하다.
+- RelaxedBinding과 SpEL
   - RelaxedBinding
     - 프로퍼티 값의 이름이 조금 달라도 유연하게 바인딩을 시켜주는 규칙을 의미한다.
-    - Environment 프로퍼티 값과 Bean 프로퍼티 이름을 정확히 일치할 필요가 없다.
+    - Environment 프로퍼티 값과 Bean 프로퍼티 이름이 정확히 일치할 필요가 없다.
     - 프로퍼티와 환경 변수들의 구분을 어느 정도 유연한 규칙으로 동일하게 인식하기 때문이다.
     - 프로퍼티의 값이 root.path=/dev와 같이 정의되어 있다고 가정할 때, Bean 프로퍼티 이름이 String rootPath여도 유연한 규칙을 통해 동일하게 인식해서 값을 매핑시켜 준다.
-  - spEL
+  - SpEL
     - Spring Expression Language는 SpEL로 많이 표기한다.
     - SpEL 표현식은 # 기호로 시작하며 중괄호로 묶어서 표현한다. : #{표현식}
     - Ex)
@@ -799,7 +799,7 @@
 - PUT
   - PUT 메서드는 리소스 전체를 대체한다. 즉, 덮어쓰기를 수행한다고 볼 수 있다.
   - 기존 리소스가 없을 경우 새로 생성한다.
-  - POST와 차이점은 클라이언트가 리소스의 위치를 알고 URI를 명시해야 한다는 점이다.
+  - POST와의 차이점은 클라이언트가 리소스의 위치를 알고 URI를 명시해야 한다는 점이다.
 - PATCH
   - PATCH 메서드는 리소스를 부분 변경한다.
   - 부분 변경이 필요한 상황에서 PATCH를 사용할 수 없다면 POST를 사용한다.
@@ -819,12 +819,12 @@
 
 ## REST(Representational State Transfer)와 RESTful
 - REST(Representational State Transfer)란?
-  - 자원을 이름(자원의 표현)으로 구분하여 해당 자원의 상태(정보)를 주고 받는 모든 것을 의미한다.
+  - 자원을 이름(자원의 표현)으로 구분하여 해당 자원의 상태(정보)를 주고받는 모든 것을 의미한다.
   - HTTP URI를 통해 자원을 명시하고, HTTP Method(POST, GET, PUT, DELETE)를 통해 해당 자원에 대한 CRUD를 수행한다.
 - REST의 구성 요소
   - 자원(Resource) : HTTP URI
   - 자원에 대한 행위(Verb) : HTTP Method
-  - 자원에 대한 행위의 내용 (Representations) : HTTP Message Pay Load
+  - 자원에 대한 행위의 내용 (Representations) : HTTP Message Payload
 - RESTful이란?
   - REST의 원리를 따르는 시스템을 의미한다.
 - RESTful의 제약조건
@@ -949,7 +949,7 @@
   - 웹 디자인 패턴 중 하나로 POST 요청에 대한 응답으로 리다이렉트를 통해 GET 요청을 할 수 있도록 처리하는 패턴이다.
 - 상세 순서
   - 클라이언트는 HTTP POST 요청을 한다.
-  - 서버는 클라이언트에게 'URL'과 'GET 요청으로 Redirect 할 수 있는 응답코드(302)'를 응답한다.
+  - 서버는 클라이언트에게 'URL'과 'GET 요청으로 Redirect할 수 있는 응답코드(302)'를 응답한다.
   - Redirection을 통해 서버에게 응답받은 URL로 GET 요청을 한다.
 - 적용하지 않았을 시 문제점
   - 데이터를 POST 요청으로 보낸 후 클라이언트가 새로고침을 할 경우, 중복 요청이 발생하여 예기치 않은 문제점이 발생할 수 있다.
@@ -985,7 +985,7 @@
     - validate : 프로젝트가 올바른지 확인하고 필요한 모든 정보를 사용할 수 있는지 확인하는 단계
     - compile : 프로젝트 소스코드를 컴파일하는 단계
     - test : 단위 테스트를 수행하는 단계. 테스트 실패 시 빌드 실패로 처리하며, 스킵이 가능하다.
-    - package : 실제 컴파일된 소스 코드와 리소스들을 jar, war 등의 파일의 배포를 위한 패키지로 만든다.
+    - package : 실제 컴파일된 소스 코드와 리소스들을 jar, war 등 배포를 위한 패키지로 만든다.
     - verify : 통합 테스트 결과에 대한 검사를 실행하여 품질 기준을 충족하는지 확인한다.
     - install : 만들어진 package를 로컬 저장소(repository)에 설치하여, 다른 로컬 프로젝트에서 라이브러리로 참조할 수 있게 한다.
     - deploy : 만들어진 package를 원격 저장소에 release하는 단계
@@ -1007,7 +1007,7 @@
   - Maven 지원
     - Maven을 완전 지원한다.
   - 빌드와 테스트 실행 속도
-    - 빌드와 테스트 실행 결과 Gradle이 더 빠르다
+    - 빌드와 테스트 실행 결과 Gradle이 더 빠르다.
     - 캐시를 사용하므로 테스트 반복 시 실행 결과 시간의 차이가 더 커진다.
 - Ref.
 [smlee](https://velog.io/@leesomyoung/Maven%EA%B3%BC-Gradle%EC%9D%98-%EC%B0%A8%EC%9D%B4-%EB%B0%8F-%EB%B9%84%EA%B5%90)
@@ -1024,7 +1024,7 @@
   - 비영속(new/transient)
     - 영속성 컨텍스트와 전혀 관계가 없는 새로운 상태
   - 영속(managed)
-    - 영속성 컨텍스트에 관리되는 상태
+    - 영속성 컨텍스트에 의해 관리되는 상태
   - 준영속(detached)
     - 영속성 컨텍스트에 저장되었다가 분리된 상태
   - 삭제(remove)
@@ -1121,7 +1121,7 @@
 ## [JPA] equals와 hashCode
 - 복합키에서 equals() 및 hashCode()를 구현하는 이유
   - 영속성 컨텍스트는 엔티티의 식별자를 키로 사용해서 엔티티를 관리한다.   
-    그리고 식별자를 비교할 때 equals()와 hashcode()를 사용한다.   
+    그리고 식별자를 비교할 때 equals()와 hashCode()를 사용한다.   
     따라서, 식별자 객체의 동등성(equals)이 지켜지지 않으면 예상과 다른 엔티티가 조회되거나 엔티티를 찾을 수 없는 등 영속성 컨텍스트가 엔티티를 관리하는 데 문제가 발생하므로, 복합 키는 equals()와 hashCode()를 필수로 구현해야 한다.
 - Ref.
 [modiday](https://modimodi.tistory.com/14),
@@ -1208,7 +1208,7 @@
     - Command side와 Query side를 명시적으로 분리하기 때문에 복잡성이 올라간다.
   - 즉시적인 일관성이 보장되지 않는다.
     - Command에 따른 데이터의 무결성이 잠시 동안 깨질 수 있다.
-    - 이 말은 데이터의 일관성이 항상 보장되지 않을 수 있다. (하지만 최종적으로는 데이터가 맞춰질 것이니 Eventual Consistency라고 할 수 있다.)
+    - 이 말은 데이터의 일관성이 항상 보장되지 않을 수 있다는 뜻이다. (하지만 최종적으로는 데이터가 맞춰질 것이니 Eventual Consistency라고 할 수 있다.)
 - Ref.
 [Wonit](https://wonit.tistory.com/628),
 [JaeHoney](https://jaehoney.tistory.com/255)
@@ -1609,7 +1609,7 @@
   - `@NotBlank` : 문자열이 null이 아니고, 공백이 아닌 문자를 최소 1개 포함해야 한다.
   - `@NotEmpty` : null이 아니고 크기가 0보다 커야 한다. (문자열, 컬렉션 등에 사용)
   - `@Size(min, max)` : 문자열/컬렉션의 크기 범위를 제한한다.
-  - `@Min`, `@Max` : 숫자의 최소/최대값을 제한한다.
+  - `@Min`, `@Max` : 숫자의 최소/최댓값을 제한한다.
   - `@Email`, `@Pattern(regexp)` : 이메일 형식, 정규식 패턴을 검증한다.
 - @Valid와 @Validated
   - `@Valid`는 자바 표준(JSR 303/380) 어노테이션으로, 컨트롤러의 파라미터에 붙이면 해당 객체에 선언된 제약 조건을 검증한다.
